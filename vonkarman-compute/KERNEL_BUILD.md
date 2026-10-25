@@ -10,12 +10,12 @@ itself built with `cargo build`. We use **Option B** instead.
 ## Decision: Option B (offline PTX, runtime load)
 
 1. The kernel sources live in a small, isolated crate `kernels/`
-   (its own `[workspace]`, pinned to the cuda-oxide fork branch
-   `pr/fma-and-opt-pipeline` and the nightly the fork requires). It hosts the
+   (its own `[workspace]`, pinned to a NVIDIA/cuda-rust rev and Rust 1.99.1
+   with `RUSTC_BOOTSTRAP=1`). It hosts the
    `#[cuda_module] mod kernels { ... }` and a no-op `main` (a binary target is
    required only so `cargo oxide build` has something to compile).
 
-2. `cargo oxide build` (with the FMA-capable fork backend) compiles those
+2. `cargo oxide build` compiles those
    kernels to a single PTX file, `kernels/vonkarman_kernels.ptx`.
 
 3. That PTX is copied into the library source tree at
@@ -51,22 +51,13 @@ source order. The cross-product kernel takes nine slices
 
 ## Build command
 
-A STALE cached backend (`~/.cargo/cuda-oxide/librustc_codegen_cuda.so`) emits
-PTX with NO `fma.rn.f64`. To get fused mul-add you must point at a freshly
-built fork backend. Build it once:
+A STALE cached backend emits PTX with NO `fma.rn.f64`. `cargo oxide build`
+in `kernels/` builds the backend for the pinned rev into
+`~/.cargo/cuda-oxide/librustc_codegen_cuda.so`, which emits 43 of them.
+Regenerate and refresh the checked-in PTX with:
 
 ```bash
-cd <cuda-oxide>/crates/rustc-codegen-cuda \
-  && CARGO_TARGET_DIR=/home/cargo-targets/cuda-oxide-codegen \
-     cargo +nightly-2026-04-03 build
-# -> /home/cargo-targets/cuda-oxide-codegen/debug/librustc_codegen_cuda.so
-```
-
-Then regenerate and refresh the checked-in PTX:
-
-```bash
-CUDA_OXIDE_BACKEND=/home/cargo-targets/cuda-oxide-codegen/debug/librustc_codegen_cuda.so \
-  vonkarman-compute/kernels/build-ptx.sh
+vonkarman-compute/kernels/build-ptx.sh
 ```
 
 The script builds `kernels/` with `cargo oxide build`, reports the

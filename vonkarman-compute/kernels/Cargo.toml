@@ -1,5 +1,5 @@
 # Empty [workspace] table makes this crate its OWN workspace root, so cargo
-# never walks up into the vonkarman workspace (keeps the nightly pin + fork
+# never walks up into the vonkarman workspace (keeps the toolchain pin and the
 # cuda-oxide deps isolated from the pure-CPU default build). Built ONLY with
 # `cargo oxide build` to emit PTX; see ../KERNEL_BUILD.md.
 [workspace]
@@ -12,5 +12,6 @@ license = "MIT"
 description = "GPU kernel sources for vonkarman-compute, compiled to PTX by cuda-oxide"
 
 [dependencies]
-cuda-device = { git = "https://github.com/alejandro-soto-franco/cuda-oxide.git", branch = "pr/fma-and-opt-pipeline" }
-cuda-host = { git = "https://github.com/alejandro-soto-franco/cuda-oxide.git", branch = "pr/fma-and-opt-pipeline" }
+cuda-device = { git = "https://github.com/NVIDIA/cuda-rust", rev = "9df9e7cef561e03a066230b3bb433b3d8285da81" }
+cuda-host = { git = "https://github.com/NVIDIA/cuda-rust", rev = "9df9e7cef561e03a066230b3bb433b3d8285da81" }
+cuda-core = { git = "https://github.com/NVIDIA/cuda-rust", rev = "9df9e7cef561e03a066230b3bb433b3d8285da81" }

@@ -1,24 +1,22 @@
 #!/usr/bin/env bash
-# Compile the vonkarman GPU kernels to PTX with the FMA-capable cuda-oxide
-# fork backend and refresh the checked-in copy used by the library at runtime.
+# Compile the vonkarman GPU kernels to PTX with the cuda-oxide codegen backend
+# and refresh the checked-in copy used by the library at runtime.
 #
 # Prerequisites:
-#   - the FMA-capable codegen backend .so (a STALE cache emits no fma.rn.f64).
-#     Build it once with:
-#       cd <cuda-oxide>/crates/rustc-codegen-cuda \
-#         && CARGO_TARGET_DIR=/home/cargo-targets/cuda-oxide-codegen \
-#            cargo +nightly-2026-04-03 build
+#   - the codegen backend .so for the cuda-rust rev in Cargo.toml (a STALE
+#     cache emits no fma.rn.f64). `cargo oxide build` in this directory builds
+#     it into ~/.cargo/cuda-oxide/librustc_codegen_cuda.so.
 #   - cargo-oxide on PATH and a CUDA toolkit at $CUDA_TOOLKIT_PATH (build only).
 #
-# Usage:  CUDA_OXIDE_BACKEND=/path/to/librustc_codegen_cuda.so ./build-ptx.sh
+# Usage:  ./build-ptx.sh, or CUDA_OXIDE_BACKEND=/path/to/librustc_codegen_cuda.so ./build-ptx.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-backend="${CUDA_OXIDE_BACKEND:-/home/cargo-targets/cuda-oxide-codegen/debug/librustc_codegen_cuda.so}"
+backend="${CUDA_OXIDE_BACKEND:-$HOME/.cargo/cuda-oxide/librustc_codegen_cuda.so}"
 
 if [[ ! -f "$backend" ]]; then
   echo "error: codegen backend not found at $backend" >&2
-  echo "set CUDA_OXIDE_BACKEND to the FMA-capable librustc_codegen_cuda.so" >&2
+  echo "run cargo oxide build here first, or set CUDA_OXIDE_BACKEND" >&2
   exit 1
 fi
 

@@ -17,9 +17,8 @@
 //! [`CplxBuf::buf`]'s device pointer.
 
 use crate::ptx;
-use cuda_core::{
-    CudaContext, CudaFunction, CudaModule, DeviceBuffer, LaunchConfig, launch_kernel_on_stream,
-};
+use cuda_core::simt::LaunchConfig;
+use cuda_core::{CudaContext, CudaFunction, CudaModule, DeviceBuffer, launch_kernel_on_stream};
 use num_complex::Complex;
 use std::any::TypeId;
 use std::ffi::c_void;
