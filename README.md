@@ -73,7 +73,7 @@ Output goes to `./output/tg-re1600/diagnostics.parquet`, queryable with DuckDB o
 The unperturbed Taylor-Green datum places its vorticity nulls exactly on
 the mesh points of a uniform periodic grid with even `n`. Every diagnostic
 built from the vorticity direction field divides by $|\omega|$ and is
-singular at a null, so a node-collocated null is evaluated AT the
+singular at a null. A node-collocated null is evaluated AT the
 singularity. At $32^3$ the direction energy $\langle|\nabla\xi|^2\rangle$
 reads `1.96e29` there against `5.55` for the same field sampled a half cell
 away.
@@ -147,7 +147,7 @@ cargo test --lib
 cargo test
 ```
 
-55+ tests covering FFT roundtrip/Parseval, spectral operators, IC analytical values, energy decay, dissipation rate consistency, Parquet I/O, HDF5 snapshots, and end-to-end CLI.
+55+ tests cover the numerical core (FFT roundtrip/Parseval, spectral operators, analytical initial conditions, energy decay and dissipation rate) and the I/O layer (Parquet, HDF5 snapshots, end-to-end CLI).
 
 ## License
 
