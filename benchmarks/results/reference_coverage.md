@@ -44,7 +44,7 @@ E(k) ~ k^4 / (1 + (k/k_peak)^2)^(17/6). The fallback ran and produced
 `results/turbogenpy_spectrum.csv`.
 
 This solver is IC-spectrum comparison only (no time-stepping DNS); it does not produce
-`t,E,Omega` columns. It cannot be used for Taylor-Green accuracy validation, only for
+`t,E,Omega` columns. It cannot be used for Taylor–Green accuracy validation, only for
 initial-condition spectrum shape comparison.
 
 The `tgpy` API mismatch is a soft blocker: wiring `isoturb.py` directly would require
@@ -112,14 +112,14 @@ are not emitted by `run_tg.py`.
 
 **IC spectrum shape (not time-stepping):** turbogenpy, analytical von Karman spectrum
 only (TurboGenPY `tgpy` API unavailable). Useful for validating the `random_isotropic`
-initial condition spectrum shape in vonkarman, not for Taylor-Green accuracy validation.
+initial condition spectrum shape in vonkarman, not for Taylor–Green accuracy validation.
 
 **Not available on this box:** any solver requiring FFTW3-MPI for distributed
 parallel runs, or MPI-parallel Python (mpi4py-fft MPI parallelism was not tested
 and is not required by the current scripts).
 
 Summary: three of the four solvers (hit3d, spectraldns, dedalus) are fully
-available for Taylor-Green vortex accuracy benchmarking on this box. turbogenpy
+available for Taylor–Green vortex accuracy benchmarking on this box. turbogenpy
 provides IC spectrum comparison only. The set can produce a three-way DNS comparison
 against vonkarman on energy decay and (for hit3d and spectraldns) enstrophy and
 dissipation rate.

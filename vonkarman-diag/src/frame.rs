@@ -7,7 +7,7 @@
 //!   alpha_p = -xi_i xi_j R_i R_j f and the CLMS null form f = |S|^2 - (1/2)|omega|^2.
 //!   rho in [~1/3, 1] measures how close the flow sits to the pressure WALL (rho -> 1)
 //!   versus the transverse CRACK (rho -> 0). Emitted whole-domain and over the
-//!   high-|omega| region where the Constantin-Fefferman depletion is relevant.
+//!   high-|omega| region where the Constantin–Fefferman depletion is relevant.
 //! - `xi_energy` = <|grad xi|^2> and `nem_energy` = <|grad Xi|^2>, Xi = xi (x) xi.
 //!   The Xi (nematic) energy tolerates defects: it stays finite across orientation
 //!   flips (antiparallel geometry) where the vector xi-energy blows up. Comparing the
@@ -85,7 +85,7 @@ pub struct FrameDiagnostics {
     /// specification requires the depletion to saturate at rate 1/rho, which is exactly
     /// the statement that R stays bounded as the flow stresses.
     pub payoff_ratio: f64,
-    /// The same three over the high-|omega| region, where the Constantin-Fefferman
+    /// The same three over the high-|omega| region, where the Constantin–Fefferman
     /// depletion is the relevant mechanism.
     pub production_hi: f64,
     pub transverse_dissipation_hi: f64,
@@ -149,7 +149,7 @@ pub struct FrameDiagnostics {
     /// Collocation check. Every direction-field quantity below divides
     /// by `|omega|`, so a null sitting ON a mesh point is evaluated at the
     /// singularity and returns a plausible number that
-    /// is entirely quadrature artefact. The unperturbed Taylor-Green datum
+    /// is entirely quadrature artefact. The unperturbed Taylor–Green datum
     /// does exactly that: its nulls lie on the lines `x, y in {0, pi}` of
     /// the planes `z in {0, pi}`, all mesh points for even `n`. At 128^3
     /// the geodesic curvature read of order `1e16` there, and a near-null

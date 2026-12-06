@@ -202,7 +202,7 @@ def cmd_report():
                 ax.plot(df["t"], df["E"], label=name)
         ax.set_xlabel("t")
         ax.set_ylabel("E(t)")
-        ax.set_title("Energy Decay: Taylor-Green Re=1600 N=128")
+        ax.set_title("Energy Decay: Taylor–Green Re=1600 N=128")
         ax.legend()
         ax.grid(True, alpha=0.3)
         fig.savefig(
@@ -224,7 +224,7 @@ def cmd_report():
             )
         ax.set_xlabel("t")
         ax.set_ylabel("Enstrophy")
-        ax.set_title("Enstrophy: Taylor-Green Re=1600 N=128")
+        ax.set_title("Enstrophy: Taylor–Green Re=1600 N=128")
         ax.legend()
         ax.grid(True, alpha=0.3)
         fig.savefig(
@@ -250,7 +250,7 @@ def cmd_report():
             )
         ax.set_xlabel("t")
         ax.set_ylabel("epsilon(t)")
-        ax.set_title("Dissipation Rate: Taylor-Green Re=1600 N=128")
+        ax.set_title("Dissipation Rate: Taylor–Green Re=1600 N=128")
         ax.legend()
         ax.grid(True, alpha=0.3)
         fig.savefig(
@@ -263,7 +263,7 @@ def cmd_report():
     report_path = os.path.join(RESULTS_DIR, "report.md")
     with open(report_path, "w") as f:
         f.write("# Cross-Solver Benchmark Report\n\n")
-        f.write("Taylor-Green vortex, Re=1600, N=128, t in [0, 10]\n\n")
+        f.write("Taylor–Green vortex, Re=1600, N=128, t in [0, 10]\n\n")
         f.write("## Solvers\n\n")
         f.write("| Solver | Results |\n|--------|--------|\n")
         for name in SOLVERS:

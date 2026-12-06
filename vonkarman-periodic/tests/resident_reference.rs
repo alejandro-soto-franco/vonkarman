@@ -1,7 +1,7 @@
-//! Brachet / van Rees Re=1600 Taylor-Green validation on the DEVICE-RESIDENT
+//! Brachet / van Rees Re=1600 Taylor–Green validation on the DEVICE-RESIDENT
 //! GPU solver.
 //!
-//! Reproduces the same Taylor-Green vortex, the same adaptive CFL schedule, and
+//! Reproduces the same Taylor–Green vortex, the same adaptive CFL schedule, and
 //! the same acceptance gates as the CPU `reference_data` test, but time-steps
 //! entirely on the resident GPU path (`ResidentSolver`). The per-step nonlinear,
 //! FFTs, ETD-RK4 combination AND the CFL timestep run on device; only a periodic
@@ -113,7 +113,7 @@ fn enstrophy_from_uhat(
 }
 
 /// Resident-vs-CPU TG Re1600 equivalence at N=48: the GPU resident solver and
-/// the CPU `Periodic3D` are each adaptively stepped from the same Taylor-Green
+/// the CPU `Periodic3D` are each adaptively stepped from the same Taylor–Green
 /// state, and their energy and enstrophy are compared at checkpoints. This
 /// proves the resident path reproduces the validated CPU physics over a real
 /// (not single-step) integration. It is the rigorous cross-validation behind the
@@ -277,7 +277,7 @@ fn resident_cfl_and_decay_smoke_32() {
     eprintln!("resident smoke OK: E0 {e0:.6e} -> E {prev:.6e}");
 }
 
-/// Full Brachet / van Rees Re=1600 Taylor-Green validation on the resident GPU
+/// Full Brachet / van Rees Re=1600 Taylor–Green validation on the resident GPU
 /// path at N=128, asserting the SAME gates as the CPU `reference_data` test.
 /// Reports the measured peak enstrophy, peak epsilon, and peak time.
 #[test]
@@ -426,7 +426,7 @@ fn taylor_green_re1600_resident_128() {
     );
 }
 
-/// Full 256^3 Taylor-Green Re=1600 dissipation-peak run on the resident GPU,
+/// Full 256^3 Taylor–Green Re=1600 dissipation-peak run on the resident GPU,
 /// integrated to t=10 to capture the peak dissipation rate epsilon(t) and compare
 /// it against the N=128 resident run and the Brachet 1983 / van Rees 2011
 /// literature band (peak epsilon ~ 0.0126 near t~9).
@@ -545,7 +545,7 @@ fn taylor_green_re1600_resident_256_dissipation() {
         "PEAK256,peak_enstrophy={peak_enstrophy:.6e},peak_epsilon={peak_epsilon:.6e},peak_time={peak_time:.4},final_energy={final_energy:.6e},E0={e0:.6e},steps={step},wall_s={run_secs:.1}"
     );
     // epsilon above is the standard dissipation rate nu*z with z = <|omega|^2>
-    // (its t=0 value 0.75 matches the analytic Taylor-Green <|omega|^2> =
+    // (its t=0 value 0.75 matches the analytic Taylor–Green <|omega|^2> =
     // 1/8+1/8+1/2 = 3/4). Compare to the literature in this convention.
     eprintln!(
         "Compare: N=128 peak nu*z ~1.03e-2 @ t~8.68; N=256 here; Brachet/van Rees ~1.26e-2 @ t~9 (converging from below)."
@@ -560,7 +560,7 @@ fn taylor_green_re1600_resident_256_dissipation() {
         peak_enstrophy.is_finite() && peak_epsilon > 0.0,
         "no finite peak captured"
     );
-    // Taylor-Green Re=1600 dissipates only ~41% of its energy by t=10 (the peak
+    // Taylor–Green Re=1600 dissipates only ~41% of its energy by t=10 (the peak
     // dissipation is at t~9), so E(10) ~ 0.59 E0. A "< 0.5 E0" expectation is the
     // wrong physics; assert significant decay with a realistic bound (per-step
     // monotonicity is already enforced inside the loop above).
@@ -570,7 +570,7 @@ fn taylor_green_re1600_resident_256_dissipation() {
     );
 }
 
-/// 256^3 Taylor-Green on the resident path: proves the allocation AND a
+/// 256^3 Taylor–Green on the resident path: proves the allocation AND a
 /// sustained sequence of resident steps fit inside the 8 GB RTX 5060, with no
 /// NaN and monotone energy through the early enstrophy rise. This is the memory
 /// fit + stability proof, NOT a full t=10 integration (that is the separate

@@ -56,7 +56,7 @@ mod tests {
         let pg = grid.padded_3half();
         let padded_backend = NdrustfftBackend::new(pg.nx, pg.ny, pg.nz);
 
-        // Start from Taylor-Green IC, transform to spectral
+        // Start from Taylor–Green IC, transform to spectral
         let v = crate::ic::taylor_green::<f64>(&grid);
         let (snx, sny, snz) = grid.spectral_shape();
         let shape = (snx, sny, snz);

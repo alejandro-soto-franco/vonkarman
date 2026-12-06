@@ -1,6 +1,6 @@
 //! Reference data validation against Brachet et al. (1983) and van Rees et al. (2011).
 //!
-//! Taylor-Green vortex at Re=1600. Checks enstrophy peak timing and magnitude.
+//! Taylor–Green vortex at Re=1600. Checks enstrophy peak timing and magnitude.
 //! This test is `#[ignore]` because it takes several minutes at N=128.
 
 use vonkarman_core::domain::Domain;

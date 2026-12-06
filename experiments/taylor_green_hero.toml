@@ -1,4 +1,4 @@
-# Taylor-Green vortex 128^3 run for the flowforms turbulence-cascade hero.
+# Taylor–Green vortex 128^3 run for the flowforms turbulence-cascade hero.
 # Re = 1/nu = 800: at 128^3 (3/2-dealiased) this resolves the cascade and
 # vortex breakdown cleanly without grid-scale aliasing. The classic Re=1600 TG
 # needs 256^3+ to stay clean. Dense checkpoint cadence for a smooth animation.

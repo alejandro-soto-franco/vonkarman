@@ -143,7 +143,7 @@ mod tests {
         let ops = SpectralOps::<f64>::new(&grid);
         let backend = NdrustfftBackend::new(n, n, n);
 
-        // Use Taylor-Green IC
+        // Use Taylor–Green IC
         let (snx, sny, snz) = grid.spectral_shape();
         let shape = (snx, sny, snz);
         let zero = Complex { re: 0.0, im: 0.0 };

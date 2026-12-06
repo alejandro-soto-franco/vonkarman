@@ -1,6 +1,6 @@
 # vonkarman Cross-Solver Benchmarks
 
-Compares vonkarman against four reference DNS solvers on the Taylor-Green vortex at Re=1600.
+Compares vonkarman against four reference DNS solvers on the Taylor–Green vortex at Re=1600.
 
 ## Reference Solvers
 
@@ -24,7 +24,7 @@ python run_all.py all      # all of the above
 
 ## Canonical Test Case
 
-Taylor-Green vortex, Re=1600 (nu=6.25e-4), N=128, domain [0, 2*pi]^3, t in [0, 10].
+Taylor–Green vortex, Re=1600 (nu=6.25e-4), N=128, domain [0, 2*pi]^3, t in [0, 10].
 All solvers use 3/2 dealiasing where applicable.
 
 ## Reference Data

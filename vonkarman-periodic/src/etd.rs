@@ -1,13 +1,13 @@
 use std::f64::consts::PI;
 
-/// Number of contour integration points (Kassam-Trefethen trick).
+/// Number of contour integration points (Kassam–Trefethen trick).
 /// 32 is standard; sufficient for f64.
 const M: usize = 32;
 
 /// phi_1(z) = (e^z - 1) / z, computed via contour integral to avoid
 /// catastrophic cancellation when z is near zero.
 ///
-/// Uses the Kassam-Trefethen (2005) trick: evaluate on a circle in the
+/// Uses the Kassam–Trefethen (2005) trick: evaluate on a circle in the
 /// complex plane and take the real part of the mean.
 ///
 /// Reference: Kassam & Trefethen, "Fourth-order time-stepping for stiff PDEs",
@@ -86,7 +86,7 @@ fn phi3(z: f64) -> f64 {
 /// Precomputed ETD-RK4 coefficients for a single wavenumber.
 ///
 /// Given lambda = -nu * |k|^2, these are the scalar factors needed
-/// for the 4-stage ETD-RK4 scheme (Cox-Matthews / Kassam-Trefethen).
+/// for the 4-stage ETD-RK4 scheme (Cox–Matthews / Kassam–Trefethen).
 #[derive(Debug, Clone, Copy)]
 pub struct EtdCoeffs {
     /// e^{lambda * dt}
@@ -95,7 +95,7 @@ pub struct EtdCoeffs {
     pub exp_half: f64,
     /// (1/2) phi_1(lambda * dt/2) for stage 2.
     ///
-    /// The half is Cox-Matthews': the stage increment is `(h/2) phi_1(Lh/2) N`,
+    /// The half is Cox–Matthews': the stage increment is `(h/2) phi_1(Lh/2) N`,
     /// and the solver multiplies by the full `h`, so the half lives here.
     pub a21: f64,
     /// (1/2) phi_1(lambda * dt/2) for stage 3. Equal to `a21`.
@@ -153,7 +153,7 @@ mod tests {
     /// `1/6, 1/3, 1/3, 1/6`. This is the check the stage-coefficient error
     /// failed: it carried `a41 = phi_1(lambda h)`, which is `1` at
     /// `lambda = 0`, twice the classical value, so the scheme was not the
-    /// order-4 method it claimed. Cox-Matthews takes stage 4 from the stage-2
+    /// order-4 method it claimed. Cox–Matthews takes stage 4 from the stage-2
     /// state over a further half step, which is where the half belongs.
     #[test]
     fn reduces_to_classical_rk4_at_zero_lambda() {

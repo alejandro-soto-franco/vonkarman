@@ -5,11 +5,11 @@
 [![Rust](https://img.shields.io/badge/Rust-2024_edition-orange.svg)](https://www.rust-lang.org/)
 ![Crates](https://img.shields.io/badge/crates-6-blue)
 
-Rust pseudospectral Navier-Stokes solver with topological diagnostics.
+Rust pseudospectral Navier–Stokes solver with topological diagnostics.
 
 ## Overview
 
-vonkarman is a direct numerical simulation (DNS) solver for the incompressible 3D Navier-Stokes equations on the periodic torus. It computes energy spectra, conservation laws and the diagnostics of a 3D Navier-Stokes regularity project. Vortex line topology and reconnection dominance ratios are planned.
+vonkarman is a direct numerical simulation (DNS) solver for the incompressible 3D Navier–Stokes equations on the periodic torus. It computes energy spectra, conservation laws and the diagnostics of a 3D Navier–Stokes regularity project. Vortex line topology and reconnection dominance ratios are planned.
 
 The solver is pseudospectral with ETD-RK4 time integration. It dealiases by $3/2$ zero-padding and chooses the timestep from the CFL number.
 
@@ -62,15 +62,15 @@ DuckDB and Polars can query the output file `./output/tg-re1600/diagnostics.parq
 
 | IC | Description | Use |
 |----|-------------|---------|
-| Taylor-Green | $\sin(x)\cos(y)\cos(z)$ standard benchmark | Validation, energy decay |
+| Taylor–Green | $\sin(x)\cos(y)\cos(z)$ standard benchmark | Validation, energy decay |
 | ABC/Beltrami | Eigenfunction of curl, $\nabla \times \mathbf{u} = \mathbf{u}$ | Helicity conservation |
-| Anti-parallel tubes | Two Lamb-Oseen tubes with perturbation | Vortex reconnection |
-| Kida-Pelz | Octahedral symmetry | Depletion, high-symmetry blowup |
+| Anti-parallel tubes | Two Lamb–Oseen tubes with perturbation | Vortex reconnection |
+| Kida–Pelz | Octahedral symmetry | Depletion, high-symmetry blowup |
 | Random isotropic | Von Karman spectrum, Leray-projected | Developed turbulence |
 
 ### Vorticity nulls on mesh points
 
-The unperturbed Taylor-Green datum places its vorticity nulls exactly on
+The unperturbed Taylor–Green datum places its vorticity nulls exactly on
 the mesh points of a uniform periodic grid with even `n`. Every diagnostic
 built from the vorticity direction field divides by $|\omega|$ and is
 singular at a null. A node-collocated null is evaluated at the
@@ -93,12 +93,12 @@ nulls. Every frame reports `min_vorticity`, `null_cell_margin` and
 warning that names the condition.
 
 The hazard extends to any symmetric datum whose critical points land on
-mesh points. Taylor-Green is the common case.
+mesh points. Taylor–Green is the common case.
 
 ## Time integration
 
-- ETD-RK4 (default) is exponential time differencing with Kassam-Trefethen contour integral $\varphi$-functions. It integrates the viscous term exactly and removes the stiffness at high wavenumbers.
-- Classical RK4 is the standard fourth-order Runge-Kutta scheme for cross-validation. The stiff viscous term limits it to smaller timesteps.
+- ETD-RK4 (default) is exponential time differencing with Kassam–Trefethen contour integral $\varphi$-functions. It integrates the viscous term exactly and removes the stiffness at high wavenumbers.
+- Classical RK4 is the standard fourth-order Runge–Kutta scheme for cross-validation. The stiff viscous term limits it to smaller timesteps.
 
 ## Diagnostics
 

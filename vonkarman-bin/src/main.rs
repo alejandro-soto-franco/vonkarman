@@ -13,7 +13,7 @@ use vonkarman_bin::export;
 #[derive(Parser)]
 #[command(
     name = "vonkarman",
-    about = "Multi-precision pseudospectral Navier-Stokes solver"
+    about = "Multi-precision pseudospectral Navier–Stokes solver"
 )]
 struct Cli {
     #[command(subcommand)]

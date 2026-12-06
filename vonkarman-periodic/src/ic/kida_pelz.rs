@@ -1,7 +1,7 @@
 use vonkarman_core::field::{GridSpec, VectorField};
 use vonkarman_core::float::Float;
 
-/// Kida-Pelz high-symmetry initial condition.
+/// Kida–Pelz high-symmetry initial condition.
 ///
 /// A velocity field with octahedral symmetry group, designed to study
 /// vorticity depletion and potential blowup in a maximally symmetric setting.

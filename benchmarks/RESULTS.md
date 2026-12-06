@@ -1,13 +1,13 @@
 # vonkarman benchmark results
 
-Taylor-Green vortex, Re=1600, on a single NVIDIA RTX 5060 (8 GB, sm_120, CUDA 13.1),
+Taylor–Green vortex, Re=1600, on a single NVIDIA RTX 5060 (8 GB, sm_120, CUDA 13.1),
 all double precision (f64). Numbers are measured in release builds, warm, and are
 reported as observed. Results that are unfavourable or limited by the hardware are
 stated as such.
 
 ## Scope
 
-vonkarman is a pure-Rust pseudo-spectral incompressible Navier-Stokes DNS solver on
+vonkarman is a pure-Rust pseudo-spectral incompressible Navier–Stokes DNS solver on
 the periodic torus. The same five pointwise spectral operators (curl, physical cross
 product, Leray projection, the ETD-RK4 phi-multiply, and the 3/2 pad/truncate) are
 written once, generic over the scalar type, and run on two interchangeable compute
@@ -33,7 +33,7 @@ against to near machine precision.
    CPU step, and about 14 to 19 times faster than a non-resident cuFFT step that bounces
    each transform through host memory. The latter ratio isolates the value of device
    residency on its own.
-3. Capacity. A 256^3 f64 Taylor-Green run fits in the 8 GB of a consumer RTX 5060, with
+3. Capacity. A 256^3 f64 Taylor–Green run fits in the 8 GB of a consumer RTX 5060, with
    a measured peak of 6.467 GiB and 0.893 GiB free, stable and NaN-free with monotone
    energy decay.
 4. Pure-Rust unified CPU and GPU. One operator source serves both backends; the CPU body
@@ -101,7 +101,7 @@ cuda batched_vs_separate_transform_timing -- --ignored --nocapture`.
 ## Reference-solver wall-clock head-to-head
 
 How fast is vonkarman against independent DNS codes solving the same problem
-(Taylor-Green, Re = 1600) on this box? Two reference solvers run here: hit3d (the
+(Taylor–Green, Re = 1600) on this box? Two reference solvers run here: hit3d (the
 JHU Fortran pseudo-spectral DNS) and a serial numpy pseudo-spectral DNS in the
 style of spectralDNS. Both reference solvers were measured to be single-threaded
 on this machine (hit3d at 97 percent of one core; the numpy solver under
@@ -157,8 +157,8 @@ Two notes. First, hit3d's dt = 0.001 is its shipped, conservative value; an
 explicit RK code could take a somewhat larger stable step and close part of the
 step-count gap, so these ratios are against the references as configured, not an
 algorithmic ceiling. Second, vonkarman's adaptive driver rebuilds the per-mode ETD
-coefficients (Kassam-Trefethen contour integrals over all modes) whenever the CFL dt
-drifts more than one percent, which the Taylor-Green spin-up triggers repeatedly.
+coefficients (Kassam–Trefethen contour integrals over all modes) whenever the CFL dt
+drifts more than one percent, which the Taylor–Green spin-up triggers repeatedly.
 That host rebuild is now parallelised across cores (values bit-identical to the
 serial build, verified by the unchanged 1.52e-15 GPU-versus-CPU step match), which is
 what brings the N = 128 end-to-end run to completion: before it, the serial recompute
@@ -200,7 +200,7 @@ effects, both now quantified.
 
 First, a factor of two in the dissipation DIAGNOSTIC, not the solver, now FIXED. The
 diagnostics had reported epsilon = 2 nu z with z the mean square vorticity. That z is
-exactly <|omega|^2>: its measured initial value 0.74997 matches the analytic Taylor-Green
+exactly <|omega|^2>: its measured initial value 0.74997 matches the analytic Taylor–Green
 <|omega|^2> = 1/8 + 1/8 + 1/2 = 3/4 to five figures. The standard incompressible
 dissipation rate is epsilon = nu <|omega|^2> = nu z (equivalently 2 nu times the mean
 enstrophy, with mean enstrophy = (1/2)<|omega|^2>), so the old figure was a factor of two
@@ -210,7 +210,7 @@ dissipation, which has no 1/2, correctly keeps its 2 nu factor, as does the
 dissipation spectrum 2 nu k^2 E(k) where E(k) already contains the 1/2. The fix is confirmed
 by the energy budget identity dE/dt = -nu <|omega|^2>: its closure residual drops from
 about 50 percent (the masked factor of two) to about 3 percent (the O(dt) discretisation
-floor) on the Taylor-Green test. This is a diagnostic-only convention: the solver evolves
+floor) on the Taylor–Green test. This is a diagnostic-only convention: the solver evolves
 u_hat and never uses epsilon, so the GPU == CPU and cross-solver results above are
 unaffected.
 
@@ -232,7 +232,7 @@ corrected, both resolutions sit inside the [0.005, 0.015] band the acceptance th
 written for, so the long-standing "overshoot" was the factor of two and no physics
 or solver error.
 
-The 256^3 run integrated Taylor-Green Re=1600 to t = 10 in 1023 adaptive ETD-RK4 steps
+The 256^3 run integrated Taylor–Green Re=1600 to t = 10 in 1023 adaptive ETD-RK4 steps
 (about 51 minutes on the RTX 5060), energy monotone throughout and retaining 58.6 percent
 of E0 at t = 10 (the correct Re=1600 decay; only ~41 percent dissipates by t = 10),
 NaN-free, inside the 8 GB card. Reproduce with the `taylor_green_re1600_resident_256_dissipation`
@@ -256,7 +256,7 @@ memory at 256^3 is 6.467 GiB used with 0.893 GiB free. The dt bound is computed 
 device (a max-reduction), so the step needs no host pull for the CFL condition.
 
 A later pass squeezed the footprint further by folding the ETD-RK4 stage buffers. The
-classical Cox-Matthews final update is `u = E u + dt (b1 n1 + b23 (n2 + n3) + b4 n4)`, and
+classical Cox–Matthews final update is `u = E u + dt (b1 n1 + b23 (n2 + n3) + b4 n4)`, and
 `n2`, `n3` enter only through `(n2 + n3)`; `n3`'s last independent use is the stage-4
 combination `2 n3 - n1`. So once stage 4 has read `n3`, the solver folds `n23 = n2 + n3` in
 place (a one-line `add.f64` kernel) and reuses the freed buffer for `n4`, using three

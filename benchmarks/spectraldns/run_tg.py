@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Taylor-Green Re=1600 using mpi4py-fft (the spectralDNS FFT backend).
+"""Run Taylor–Green Re=1600 using mpi4py-fft (the spectralDNS FFT backend).
 
 spectralDNS's demo requires MPI-enabled h5py which is hard to get via pip.
 Instead we implement the same pseudospectral NS solver directly using
@@ -41,7 +41,7 @@ def main():
     dealias[np.abs(KY) > kmax] = False
     dealias[np.abs(KZ) > kmax] = False
 
-    # Taylor-Green IC in physical space
+    # Taylor–Green IC in physical space
     x = np.linspace(0, L, N, endpoint=False)
     X, Y, Z = np.meshgrid(x, x, x, indexing="ij")
 

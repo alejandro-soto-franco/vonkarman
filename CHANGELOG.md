@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Vorticity nulls on mesh points
-- The unperturbed Taylor-Green datum places its vorticity nulls exactly on the mesh points of a uniform periodic grid with even `n`. Every diagnostic built from the vorticity direction field is singular at a null. At `32^3` the shipped `xi_energy` column reads `1.96e29` there against `5.55` for the same field sampled a half cell away, The value was quadrature artefact. `xi_energy_fd` moved from `4.85` to `5.08` over the same pair and looked sane.
+- The unperturbed Taylor–Green datum places its vorticity nulls exactly on the mesh points of a uniform periodic grid with even `n`. Every diagnostic built from the vorticity direction field is singular at a null. At `32^3` the shipped `xi_energy` column reads `1.96e29` there against `5.55` for the same field sampled a half cell away, The value was quadrature artefact. `xi_energy_fd` moved from `4.85` to `5.08` over the same pair and looked sane.
 - `ic::taylor_green_shifted` samples the field at `x_i = (i + shift) h`, in cells. `IcType::TaylorGreen` takes `shift`, default `0`. An existing config reproduces the canonical benchmark unchanged. `shift = 0.5` puts the mesh furthest from the null planes.
 - `FrameDiagnostics` reports `min_vorticity`, `null_cell_margin` (the distance in cells from the mesh point attaining `min |omega|` to the null it approaches) and `null_fraction` (the volume fraction under the floor at which `xi` is regularised). `null_is_collocated` reads the margin against `NULL_COLLOCATION_CELLS`. `FrameWriter` logs the condition once per run.
 - The three columns are appended to the frame CSV and do not disturb a reader that maps by position. A test asserts the header and the row agree on column count.
@@ -47,12 +47,12 @@
 - TOML-configurable tolerance fields
 
 ### Precision tests
-- Spectral convergence (Taylor-Green N=8..64, energy error < 5e-4)
+- Spectral convergence (Taylor–Green N=8..64, energy error < 5e-4)
 - Parseval identity verification (residual < 1e-12 at N=8,16,32)
 - Energy budget closure (midpoint enstrophy, 100% steps within tolerance)
 - Helicity conservation (ABC flow viscous decay)
 - Checkpoint-restart bitwise identity
-- Reference data validation (Taylor-Green Re=1600 N=128 vs Brachet 1983, ignored/long-running)
+- Reference data validation (Taylor–Green Re=1600 N=128 vs Brachet 1983, ignored/long-running)
 
 ### Benchmark infrastructure
 - Cross-solver comparison: hit3d (Fortran), spectralDNS (Python), Dedalus (Python), TurboGenPY (Python)
@@ -72,8 +72,8 @@
 - `Domain` trait and `PhysicsParams` for solver abstraction
 - `FftBackend` trait with pure-Rust ndrustfft CPU backend
 - Dealiased cross product via 3/2 zero-padding
-- ETD-RK4 time integrator with Kassam-Trefethen contour integral phi-functions
-- Taylor-Green vortex initial condition
+- ETD-RK4 time integrator with Kassam–Trefethen contour integral phi-functions
+- Taylor–Green vortex initial condition
 - Nonlinear term in rotation form (spectral curl + dealiased cross + Leray)
 - `Periodic3D` solver with adaptive CFL timestepping
 - Scalar diagnostics (energy, enstrophy, helicity, superhelicity, max vorticity)
@@ -87,8 +87,8 @@
 
 - Shell-averaged energy spectrum E(k) with compensated and dissipation spectra
 - ABC/Beltrami flow IC (eigenfunction of curl, helicity conservation test)
-- Anti-parallel vortex tubes IC (Kerr/Hou-Li reconnection geometry)
-- Kida-Pelz high-symmetry IC (octahedral group, depletion studies)
+- Anti-parallel vortex tubes IC (Kerr/Hou–Li reconnection geometry)
+- Kida–Pelz high-symmetry IC (octahedral group, depletion studies)
 - Random isotropic turbulence IC (von Karman spectrum, Leray-projected, seeded RNG)
 - Classical RK4 integrator (cross-validation against ETD-RK4)
 - `vonkarman-io` crate with HDF5 snapshot writer/reader (velocity, vorticity, spectral state, metadata)

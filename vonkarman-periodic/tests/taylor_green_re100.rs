@@ -48,11 +48,11 @@ fn taylor_green_re100_energy_conservation() {
     assert!(ens > 0.0);
     assert!(ens.is_finite());
 
-    // Taylor-Green has zero helicity by symmetry
+    // Taylor–Green has zero helicity by symmetry
     let hel = solver.helicity();
     assert!(
         hel.abs() < 1e-10,
-        "Taylor-Green helicity should be ~0, got {hel}"
+        "Taylor–Green helicity should be ~0, got {hel}"
     );
 }
 

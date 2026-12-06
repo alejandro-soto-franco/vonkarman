@@ -1,7 +1,7 @@
 use vonkarman_core::field::{GridSpec, VectorField};
 use vonkarman_core::float::Float;
 
-/// Taylor-Green vortex initial condition:
+/// Taylor–Green vortex initial condition:
 ///   u = ( sin(x) cos(y) cos(z), -cos(x) sin(y) cos(z), 0 )
 ///
 /// Standard benchmark for pseudospectral NS solvers. At Re = 1600,
@@ -30,7 +30,7 @@ use vonkarman_core::float::Float;
 /// so the condition is visible in the output.
 ///
 /// The hazard extends to any symmetric datum whose critical points land
-/// on mesh points; Taylor-Green is the common one.
+/// on mesh points; Taylor–Green is the common one.
 pub fn taylor_green<F: Float>(grid: &GridSpec) -> VectorField<F> {
     taylor_green_shifted(grid, 0.0)
 }
@@ -40,7 +40,7 @@ pub fn taylor_green<F: Float>(grid: &GridSpec) -> VectorField<F> {
 /// `shift = 0` reproduces the canonical datum exactly, nulls on nodes and
 /// all. Any `shift` outside the integers moves every mesh point off the
 /// null planes: the field is unchanged, only where it is read moves, so the
-/// flow this evolves is the same Taylor-Green vortex translated by a
+/// flow this evolves is the same Taylor–Green vortex translated by a
 /// fraction of a cell. A half cell, `shift = 0.5`, puts the mesh as far
 /// from the null planes as it goes.
 ///

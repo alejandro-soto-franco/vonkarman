@@ -16,7 +16,7 @@ fi
 # Run name must be exactly 10 characters; input file is <run_name>.in
 RUN_NAME="tg_re01600"
 
-echo "Running hit3d Taylor-Green Re=1600 N=128..."
+echo "Running hit3d Taylor–Green Re=1600 N=128..."
 echo "  binary: $BINARY"
 echo "  input:  ${RUN_NAME}.in"
 

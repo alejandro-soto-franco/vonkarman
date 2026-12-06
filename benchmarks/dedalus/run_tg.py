@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Taylor-Green vortex Re=1600 using Dedalus v3.
+"""Taylor–Green vortex Re=1600 using Dedalus v3.
 
 Uses the Dedalus v3 symbolic PDE interface with RealFourier bases.
 """
@@ -68,7 +68,7 @@ def main():
     solver = problem.build_solver(d3.RK443)
     solver.stop_sim_time = T
 
-    # Taylor-Green IC
+    # Taylor–Green IC
     x, y, z = dist.local_grids(xbasis, ybasis, zbasis)
     u["g"][0] = np.sin(x) * np.cos(y) * np.cos(z)
     u["g"][1] = -np.cos(x) * np.sin(y) * np.cos(z)

@@ -5,7 +5,7 @@ use vonkarman_core::field::GridSpec;
 use vonkarman_core::spectral_ops::SpectralOps;
 use vonkarman_fft::FftBackend;
 
-/// Classical RK4 time integrator for the Navier-Stokes equations.
+/// Classical RK4 time integrator for the Navier–Stokes equations.
 ///
 /// Treats viscous + nonlinear terms together (no exponential integrating factor).
 /// Less stable than ETD-RK4 for stiff diffusion at high wavenumbers, but useful
@@ -154,7 +154,7 @@ mod tests {
 
     #[test]
     fn rk4_energy_decays() {
-        // Run RK4 on Taylor-Green and verify energy decays.
+        // Run RK4 on Taylor–Green and verify energy decays.
         let n = 16;
         let nu = 0.01;
         let grid = GridSpec::cubic(n, 2.0 * std::f64::consts::PI);
@@ -163,7 +163,7 @@ mod tests {
         let pg = grid.padded_3half();
         let fft_padded = NdrustfftBackend::new(pg.nx, pg.ny, pg.nz);
 
-        // Taylor-Green IC
+        // Taylor–Green IC
         let v = crate::ic::taylor_green::<f64>(&grid);
         let (snx, sny, snz) = grid.spectral_shape();
         let shape = (snx, sny, snz);

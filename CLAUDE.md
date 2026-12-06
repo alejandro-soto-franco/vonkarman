@@ -1,6 +1,6 @@
 # vonkarman
 
-Multi-precision pseudospectral Navier-Stokes DNS solver on the periodic torus T^3.
+Multi-precision pseudospectral Navier–Stokes DNS solver on the periodic torus T^3.
 
 ## Build & Test
 

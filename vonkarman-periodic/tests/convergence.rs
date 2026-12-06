@@ -1,4 +1,4 @@
-//! Spectral convergence test for Taylor-Green vortex.
+//! Spectral convergence test for Taylor–Green vortex.
 //!
 //! Runs at N=16,32,64,128 and verifies exponential error decay.
 
@@ -12,7 +12,7 @@ use vonkarman_periodic::{IcType, Periodic3D};
 
 /// Spectral convergence via energy error at short time.
 ///
-/// For Taylor-Green, E(t) = E0 * exp(-2*nu*k0^2*t) at short times where
+/// For Taylor–Green, E(t) = E0 * exp(-2*nu*k0^2*t) at short times where
 /// k0^2 = 3 (the TG mode has |k|^2 = 1+1+1 = 3 for each component).
 /// The analytical energy is E0 * exp(-6*nu*t) = 0.125 * exp(-6*nu*t).
 /// At higher N, the spectral method resolves this more accurately because

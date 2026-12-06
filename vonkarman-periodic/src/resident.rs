@@ -616,10 +616,10 @@ impl ResidentSolver {
     /// `lambda = -nu * |k|^2`, the same construction as the CPU solver. They are
     /// uploaded as seven real device buffers of length `cplx_len`.
     ///
-    /// Each `EtdCoeffs::new` is four 32-point Kassam-Trefethen contour integrals
+    /// Each `EtdCoeffs::new` is four 32-point Kassam–Trefethen contour integrals
     /// (about 130 `exp` evaluations per mode), so over `cplx_len` modes this host
     /// recompute is the dominant cost of an adaptive step whenever `dt` drifts
-    /// (the CFL hysteresis triggers it repeatedly during a Taylor-Green spin-up).
+    /// (the CFL hysteresis triggers it repeatedly during a Taylor–Green spin-up).
     /// The modes are independent and the per-mode result is a pure function of
     /// `lambda * dt`, so the build is parallelised across cores with rayon: the
     /// values are bit-identical to the serial loop (verified by the CPU-match
@@ -1185,7 +1185,7 @@ mod tests {
         let nu = 0.01;
         let grid = GridSpec::cubic(n, 2.0 * std::f64::consts::PI);
 
-        // CPU reference solver from the Taylor-Green IC. Its construction sets dt
+        // CPU reference solver from the Taylor–Green IC. Its construction sets dt
         // from CFL and builds the matching ETD coefficients; the first
         // Domain::step keeps that dt (the adaptive check sees no change on step
         // 0) and performs exactly one etd_rk4_step. We read u_hat and dt at
@@ -1275,7 +1275,7 @@ mod tests {
     /// Wall-clock timing harness for the resident ETD-RK4 step (ignored by
     /// default; run with `--ignored --nocapture`).
     ///
-    /// Constructs the resident solver from a Taylor-Green state at N = 128 and
+    /// Constructs the resident solver from a Taylor–Green state at N = 128 and
     /// N = 256, times a fixed number of resident `step` calls (after a short
     /// warm-up), and reports steps per second at each size. This is the
     /// before/after measurement for the stream-ordered launch change: the
@@ -1296,7 +1296,7 @@ mod tests {
             let nu = 0.01;
             let grid = GridSpec::cubic(n, 2.0 * std::f64::consts::PI);
 
-            // Take an initial Taylor-Green spectral state and its CFL dt from a
+            // Take an initial Taylor–Green spectral state and its CFL dt from a
             // CPU solver, then build the resident solver from the same state.
             let cpu = Periodic3D::new(
                 grid,
@@ -1706,7 +1706,7 @@ mod tests {
         }
     }
 
-    /// End-to-end wall-clock to integrate Taylor-Green Re=1600 to a fixed
+    /// End-to-end wall-clock to integrate Taylor–Green Re=1600 to a fixed
     /// physical time on the resident GPU (ignored; run with `--ignored
     /// --nocapture`).
     ///
@@ -1738,7 +1738,7 @@ mod tests {
             };
             let grid = GridSpec::cubic(n, 2.0 * std::f64::consts::PI);
 
-            // Initial Taylor-Green spectral state from a CPU solver (construction
+            // Initial Taylor–Green spectral state from a CPU solver (construction
             // only; no CPU stepping), then build the resident solver from it.
             let cpu = Periodic3D::new(
                 grid,

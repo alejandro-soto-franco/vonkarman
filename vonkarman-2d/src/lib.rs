@@ -1,4 +1,4 @@
-//! vonkarman-2d: 2D pseudo-spectral incompressible Navier-Stokes on the torus
+//! vonkarman-2d: 2D pseudo-spectral incompressible Navier–Stokes on the torus
 //! T^2, vorticity-streamfunction form, with passive scalar (dye) transport.
 //!
 //! Sibling of the 3D `vonkarman` solver, sharing its pseudo-spectral
@@ -569,7 +569,7 @@ impl Sim {
     }
 }
 
-/// Two co-rotating Lamb-Oseen vortices: gold dye in one, rust-red in the other.
+/// Two co-rotating Lamb–Oseen vortices: gold dye in one, rust-red in the other.
 /// They orbit cleanly, then (with the band-limited noise seeding a shear
 /// instability at high Re) shed and fray the dyes into interleaving filaments.
 ///

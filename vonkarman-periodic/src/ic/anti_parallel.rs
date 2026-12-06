@@ -7,7 +7,7 @@ use vonkarman_core::float::Float;
 /// (y0, z0) and (y0, -z0+Lz), with opposite circulation. A sinusoidal
 /// perturbation in x drives reconnection.
 ///
-/// This is the Kerr (1993) / Hou-Li (2006) setup for studying
+/// This is the Kerr (1993) / Hou–Li (2006) setup for studying
 /// vortex reconnection and potential finite-time singularity.
 ///
 /// Parameters:
@@ -40,9 +40,9 @@ pub fn anti_parallel_tubes<F: Float>(
     let half_sep = separation / F::TWO;
     // Vorticity amplitude: Gamma / (pi * sigma^2)
     // Build vorticity field (omega_x only for straight tubes along x)
-    // then compute velocity via Biot-Savart (stream function approach).
+    // then compute velocity via Biot–Savart (stream function approach).
     // For simplicity, we construct velocity directly from the
-    // Lamb-Oseen vortex profile for each tube.
+    // Lamb–Oseen vortex profile for each tube.
     //
     // For a single tube along x at (y_c, z_c) with circulation Gamma:
     //   omega_x = (Gamma / (pi*sigma^2)) * exp(-((y-y_c)^2 + (z-z_c)^2) / sigma^2)
@@ -79,7 +79,7 @@ pub fn anti_parallel_tubes<F: Float>(
                 let dz2 = z_raw - z_c2;
                 let r2_2 = dy2 * dy2 + dz2 * dz2;
 
-                // Lamb-Oseen velocity: (Gamma / (2*pi*r^2)) * (1 - exp(-r^2/sigma^2))
+                // Lamb–Oseen velocity: (Gamma / (2*pi*r^2)) * (1 - exp(-r^2/sigma^2))
                 let eps = F::from_f64(1e-30);
                 let factor1 = if r2_1.to_f64() > 1e-20 {
                     circulation / (two_pi * (r2_1 + eps)) * (F::ONE - (-r2_1 / sigma2).exp())

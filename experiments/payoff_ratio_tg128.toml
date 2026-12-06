@@ -1,4 +1,4 @@
-# (PAYOFF) ratio measurement, Taylor-Green, n=64, Re = 1/nu = 800.
+# (PAYOFF) ratio measurement, Taylor–Green, n=64, Re = 1/nu = 800.
 #
 # Measures R = <omega . S omega> / (nu <|omega|^2 |grad xi|^2>), the ratio whose
 # boundedness under stress is the numerical face of "the depletion saturates at rate

@@ -2,7 +2,7 @@
 //!
 //! These mirror the per-mode arithmetic of
 //! [`vonkarman_periodic`]'s `Periodic3D::etd_rk4_step`: the exponential
-//! time-differencing Runge-Kutta scheme applies, per spectral mode and per
+//! time-differencing Runge–Kutta scheme applies, per spectral mode and per
 //! velocity component, real per-mode scalar coefficients (`exp_half`,
 //! `exp_full`, `a21 = a31`, `a41`, `b1`, `b23`, `b4` from `EtdCoeffs`) to
 //! complex field values. Every coefficient is REAL, so the real and imaginary

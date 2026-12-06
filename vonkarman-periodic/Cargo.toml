@@ -3,7 +3,7 @@ name = "vonkarman-periodic"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Periodic 3D pseudospectral Navier-Stokes solver"
+description = "Periodic 3D pseudospectral Navier–Stokes solver"
 
 [dependencies]
 vonkarman-core = { workspace = true }

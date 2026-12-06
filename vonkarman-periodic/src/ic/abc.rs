@@ -1,7 +1,7 @@
 use vonkarman_core::field::{GridSpec, VectorField};
 use vonkarman_core::float::Float;
 
-/// ABC (Arnold-Beltrami-Childress) flow initial condition.
+/// ABC (Arnold–Beltrami–Childress) flow initial condition.
 ///
 /// u = (A*sin(z) + C*cos(y), B*sin(x) + A*cos(z), C*sin(y) + B*cos(x))
 ///
@@ -10,7 +10,7 @@ use vonkarman_core::float::Float;
 /// Standard test for helicity conservation in NS solvers.
 ///
 /// The classic choice A=B=C=1 is known to be unstable with Lyapunov
-/// exponent ~0.17 (Galloway-Frisch 1984).
+/// exponent ~0.17 (Galloway–Frisch 1984).
 pub fn abc_flow<F: Float>(grid: &GridSpec, a: F, b: F, c: F) -> VectorField<F> {
     let mut v = VectorField::zeros(*grid);
     let nx = grid.nx;

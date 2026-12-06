@@ -9,7 +9,7 @@ use vonkarman_core::spectral_ops::SpectralOps;
 use vonkarman_diag::FrameDiagnostics;
 use vonkarman_fft::{BackendMode, FftBackend, create_backend};
 
-/// 3D pseudospectral Navier-Stokes solver on the periodic torus T^3.
+/// 3D pseudospectral Navier–Stokes solver on the periodic torus T^3.
 pub struct Periodic3D {
     /// Spectral velocity coefficients (primary state).
     u_hat: [Array3<Complex<f64>>; 3],
@@ -233,7 +233,7 @@ impl Periodic3D {
         safety * advective.min(viscous).min(0.1) // cap at 0.1
     }
 
-    /// ETD-RK4 step (Cox-Matthews / Kassam-Trefethen).
+    /// ETD-RK4 step (Cox–Matthews / Kassam–Trefethen).
     fn etd_rk4_step(&mut self) {
         let (snx, sny, snz) = self.grid.spectral_shape();
         let shape = (snx, sny, snz);
@@ -772,7 +772,7 @@ pub fn frame_diagnostics_uhat(
     // Where the nearest vorticity null sits relative to the mesh. Every
     // direction-field quantity below divides by |omega|, so a null on a
     // mesh point is evaluated at the singularity. The
-    // unperturbed Taylor-Green datum does exactly that. Measured here,
+    // unperturbed Taylor–Green datum does exactly that. Measured here,
     // where |omega| and grad omega are both already in hand, and reported
     // on every frame so the condition is in the output rather than in the
     // reader.
@@ -910,7 +910,7 @@ pub fn frame_diagnostics_uhat(
     // of the BAND-LIMITED omega, so this neither aliases (as a spectral derivative of
     // the non-band-limited xi would) nor damps (as the finite-difference derivative of
     // xi does: it recovers only ~0.36 of the true dissipation at n=64 and ~0.59 at
-    // n=128 in a stressed Taylor-Green, see .wolf/buglog.json). Note rho^2 |grad xi|^2
+    // n=128 in a stressed Taylor–Green, see .wolf/buglog.json). Note rho^2 |grad xi|^2
     // needs no division and stays finite where the vorticity vanishes.
     let mut gw2 = Array3::<f64>::zeros(pshape);
     for i in 0..3 {
@@ -1506,7 +1506,7 @@ mod tests {
         // derivatives. They must agree. A wrong Hermitian weight, a wrong transform
         // normalisation or a mis-indexed derivative batch breaks this immediately, and
         // it is exactly the check the finite-difference estimator never had.
-        // Tight at t = 0, where the Taylor-Green field is smooth and the grid quadrature
+        // Tight at t = 0, where the Taylor–Green field is smooth and the grid quadrature
         // of the squared gradients is essentially exact. Along a stressed trajectory the
         // residual grows to ~1e-2, because (d omega)^2 carries content to 2 k_max and the
         // grid sum of it aliases; that is a quadrature effect on the cross-check only,
@@ -1594,14 +1594,14 @@ mod tests {
     /// ETD-RK4 must reduce to classical RK4 when the linear operator vanishes.
     ///
     /// At `nu = 0` every `lambda` is zero, so `exp_full = exp_half = 1`,
-    /// `phi1 = 1`, `phi2 = 1/2` and `phi3 = 1/6`, and the Cox-Matthews stages
-    /// collapse onto the classical Runge-Kutta ones. Any discrepancy is an
+    /// `phi1 = 1`, `phi2 = 1/2` and `phi3 = 1/6`, and the Cox–Matthews stages
+    /// collapse onto the classical Runge–Kutta ones. Any discrepancy is an
     /// error in the stage coefficients and not in the exponential
     /// treatment, which is what makes this the sharpest available test of the
     /// scheme: it isolates the part the `phi` functions cannot mask.
     ///
     /// Regression for the 2026-07-27 defect in which the stages carried `h`
-    /// where Cox-Matthews carries `h/2`, and stage 4 propagated `u_n` rather
+    /// where Cox–Matthews carries `h/2`, and stage 4 propagated `u_n` rather
     /// than the stage-2 state.
     #[test]
     fn etd_rk4_reduces_to_rk4_at_zero_viscosity() {
