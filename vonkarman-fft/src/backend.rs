@@ -4,7 +4,7 @@ use vonkarman_core::float::Float;
 
 /// FFT backend trait.
 ///
-/// Implementations: NdrustfftBackend (pure Rust CPU, Phase 1).
+/// Implementations: NdrustfftBackend (pure Rust, CPU).
 /// Future: CufftBackend, VkfftBackend, FftwBackend.
 pub trait FftBackend<F: Float>: Send {
     /// Forward 3D real-to-complex transform.

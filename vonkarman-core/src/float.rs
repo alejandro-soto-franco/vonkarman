@@ -3,7 +3,7 @@ use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssi
 
 /// Multi-precision floating-point trait.
 ///
-/// Implemented for f64 (Phase 1). DDReal, QDReal, MpfrFloat in Phase 2+.
+/// Implemented for f64. DDReal, QDReal and MpfrFloat are planned.
 /// Every arithmetic operation, transcendental, and conversion needed by
 /// the solver and diagnostics pipeline.
 pub trait Float:

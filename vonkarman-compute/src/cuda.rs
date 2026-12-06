@@ -181,7 +181,7 @@ pub struct CudaBackend {
 fn assert_f64<F: Float>() {
     assert!(
         TypeId::of::<F>() == TypeId::of::<f64>(),
-        "CudaBackend supports only f64 in Phase 1; got a non-f64 Float"
+        "CudaBackend supports only f64; got a non-f64 Float"
     );
 }
 
@@ -258,7 +258,7 @@ impl CudaBackend {
 
     /// Uploads a host real field into a fresh device [`RealBuf`].
     ///
-    /// f64-only (Phase 1). Synchronises the copy before returning so the buffer
+    /// f64 only. Synchronises the copy before returning so the buffer
     /// is ready for a launch on the default stream.
     pub fn upload_real<F: Float>(&self, host: &[f64]) -> RealBuf<F> {
         assert_f64::<F>();

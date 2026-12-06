@@ -238,7 +238,7 @@ of E0 at t = 10 (the correct Re=1600 decay; only ~41 percent dissipates by t = 1
 NaN-free, inside the 8 GB card. Reproduce with the `taylor_green_re1600_resident_256_dissipation`
 test in `vonkarman-periodic/tests/resident_reference.rs` (about half a GPU-hour).
 
-Double-double precision (Phase 2) would tighten the f64 floor further but is not part of
+Double-double precision would tighten the f64 floor further but is not part of
 these results.
 
 Figures: the energy, enstrophy, and dissipation overlays plus the L2-deviation table are
