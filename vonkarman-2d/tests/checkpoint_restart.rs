@@ -21,7 +21,7 @@ type C = Complex<f64>;
 /// (pids do get reused), but tests such as
 /// `write_checkpoint_leaves_no_temporary_file_behind` assert the directory's
 /// *entire* contents, so a leftover file from that scenario would corrupt
-/// the assertion silently rather than the test catching a real bug.
+/// the assertion silently and hide a real bug.
 fn tempdir(name: &str) -> std::path::PathBuf {
     let d = std::env::temp_dir().join(format!("vk2d-checkpoint-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
@@ -149,7 +149,7 @@ fn a_checkpoint_truncated_mid_array_is_rejected() {
     );
     // Cuts well past the header (so the array data itself is short) but
     // leaves the header intact and correct, exercising the length check
-    // rather than the magic/version checks.
+    // and not the magic/version checks.
     std::fs::write(&path, &full[..full.len() - 64]).unwrap();
 
     let err =
@@ -219,9 +219,9 @@ fn a_checkpoint_with_a_flipped_step_byte_is_rejected() {
 /// `usize` must be rejected, and rejected with a message that reads
 /// correctly. An earlier version of this message read "too large to size a
 /// payload for without overflow", where "for" trails the clause it belongs
-/// to rather than governing an object, before "without overflow" resumes
+/// to and governs no object, before "without overflow" resumes
 /// past it; the fix names the object the checksum could not carry
-/// ("sizing a payload for it would overflow") instead.
+/// ("sizing a payload for it would overflow").
 #[test]
 fn a_checkpoint_claiming_an_overflowing_grid_is_rejected_with_no_dangling_preposition() {
     let (spec, wh, gh, rh) = seed_state();
@@ -417,7 +417,7 @@ fn write_checkpoint_replaces_the_target_via_rename_not_a_direct_write() {
     assert_ne!(
         ino_after, ino_before,
         "checkpoint.bin kept the placeholder's inode after write_checkpoint: it was opened \
-         and written to directly instead of being replaced by renaming a temp file onto it"
+         and written to directly and not replaced by renaming a temp file onto it"
     );
 
     let back = export::read_checkpoint(&dir).unwrap();
@@ -436,7 +436,7 @@ fn write_checkpoint_replaces_the_target_via_rename_not_a_direct_write() {
 /// paths other than the checkpoint file itself. A `write_checkpoint`/
 /// `read_checkpoint` pair that rounds through anything other than the exact
 /// bits (truncation to `f32`, a dropped array, a transposed shape) would
-/// show up here as a non-zero difference, not just in the dedicated
+/// show up here as a non-zero difference, and not only in the dedicated
 /// round-trip test above, since it would also perturb every step taken
 /// after the resume.
 #[test]
@@ -537,7 +537,7 @@ fn resume_with_no_checkpoint_present_fails_loudly() {
 
     assert!(
         !output.status.success(),
-        "resume = true with no checkpoint present must fail rather than silently start over"
+        "resume = true with no checkpoint present must fail and never silently start over"
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
@@ -550,7 +550,7 @@ fn resume_with_no_checkpoint_present_fails_loudly() {
 /// so an interrupted run left no `meta.json` at all. Runs the real binary on
 /// a config it cannot finish inside the sleep below (a huge `steps` and a
 /// `stride` so large no frame is due yet either), kills it, and checks
-/// `meta.json` is already there and honestly marked incomplete.
+/// `meta.json` is already there and marked incomplete.
 #[test]
 fn meta_json_exists_and_is_readable_before_the_run_completes() {
     let dir = tempdir("meta-early");
@@ -661,7 +661,7 @@ fn write_e2e_config(
 /// so it never touches those files; either field on either file moving
 /// proves something rewrote them.
 ///
-/// This checks the write rather than blocking it, deliberately: an earlier
+/// This checks the write and does not block it: an earlier
 /// version of this test instead chmod'd the files read-only and asserted
 /// that `main` failed outright when it tried to rewrite them. That guard
 /// only worked by accident of two things this crate does not control. It
@@ -669,7 +669,7 @@ fn write_e2e_config(
 /// the same binary reports a pass for a build that discards every
 /// checkpoint. And it only catches a rewrite that goes through
 /// `File::create`, which is what `write_frame` uses today; `write_checkpoint`
-/// in `export.rs` already replaces its target by `rename` instead, for
+/// in `export.rs` already replaces its target by `rename`, for
 /// durability, and a mode bit does not stop that. The moment `write_frame`
 /// adopts the same idiom for the same reason, a permission-based guard
 /// becomes a silent no-op. Inode identity catches a `rename`-based
@@ -703,7 +703,7 @@ fn a_resumed_run_reproduces_the_straight_through_run_end_to_end() {
 
     // Frames 0 and 1 (steps 0 and 4) are already on disk from part A. Record
     // each one's identity before part B runs: see the doc comment above for
-    // why inode plus modification time, rather than a permission lock.
+    // why inode plus modification time and no permission lock.
     let early_frame_files: Vec<std::path::PathBuf> = ["psi", "omega", "speed"]
         .iter()
         .flat_map(|stem| (0..2u32).map(move |idx| format!("{stem}_{idx:05}.npy")))
@@ -887,10 +887,10 @@ fn a_refused_resume_leaves_mask_and_meta_untouched() {
 /// test resumes into a config with a different `re`, through the actual
 /// binary, and requires both a non-zero exit and the specific
 /// "disagrees"/`re` message `verify` produces, so a resume that pushes
-/// mismatched state into a fresh `Sim` instead of refusing (silently
+/// mismatched state into a fresh `Sim` without refusing (silently
 /// continuing a different simulation, the failure mode the brief calls the
-/// worst available) fails this test rather than exiting 0 and printing
-/// "done: N frames" like any successful run.
+/// worst available) fails this test. The test rejects exit code 0 with
+/// "done: N frames" as printed by any successful run.
 #[test]
 fn resume_through_the_binary_refuses_a_mismatched_config() {
     let base = tempdir("e2e-mismatch-refusal");

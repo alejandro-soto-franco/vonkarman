@@ -9,12 +9,12 @@ use vonkarman_core::float::Float;
 pub trait FftBackend<F: Float>: Send {
     /// Forward 3D real-to-complex transform.
     /// Input shape: (nx, ny, nz). Output shape: (nx, ny, nz/2+1).
-    /// The output is NOT normalized (unnormalized forward, like scipy default).
+    /// The output is NOT normalised (unnormalised forward, like scipy default).
     fn r2c_3d(&self, input: &Array3<F>, output: &mut Array3<Complex<F>>);
 
     /// Inverse 3D complex-to-real transform.
     /// Input shape: (nx, ny, nz/2+1). Output shape: (nx, ny, nz).
-    /// Includes the 1/N^3 normalization (scipy default).
+    /// Includes the 1/N^3 normalisation (scipy default).
     fn c2r_3d(&self, input: &Array3<Complex<F>>, output: &mut Array3<F>);
 
     /// Backend name for logging.

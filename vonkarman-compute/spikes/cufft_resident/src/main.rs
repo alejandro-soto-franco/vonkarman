@@ -156,7 +156,7 @@ fn main() -> Result<()> {
     // synchronize the context to ensure they finished before we read back.
     ctx.synchronize().context("ctx.synchronize after execs")?;
 
-    // --- 5. Read back, normalize, compare. ----------------------------------
+    // --- 5. Read back, normalise, compare. ----------------------------------
     let out = d_real2.to_host_vec(&stream).context("to_host_vec d_real2")?;
     let inv_n = 1.0 / n_total as f64;
 
@@ -171,7 +171,7 @@ fn main() -> Result<()> {
         let denom = f.abs().max(1e-300);
         max_rel_err = max_rel_err.max(abs_err / denom);
     }
-    // Normalized error relative to the field's peak magnitude (robust where the
+    // Normalised error relative to the field's peak magnitude (well-defined where the
     // true value is near zero).
     let norm_err = max_abs_err / max_abs_field;
 

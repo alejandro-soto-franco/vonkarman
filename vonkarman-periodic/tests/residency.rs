@@ -44,7 +44,7 @@ fn resident_fft_roundtrip_is_zero_copy() {
     };
 
     // Bind both plans to the backend stream (same primary context). A failure
-    // here means cuFFT rejected the stream; surface it rather than paper over.
+    // here means cuFFT rejected the stream; report it and do not paper over.
     fft.set_stream(backend.stream_raw())
         .expect("cufftSetStream on the backend stream failed");
 

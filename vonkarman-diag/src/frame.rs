@@ -9,11 +9,11 @@
 //!   versus the transverse CRACK (rho -> 0). Emitted whole-domain and over the
 //!   high-|omega| region where the Constantin-Fefferman depletion is relevant.
 //! - `xi_energy` = <|grad xi|^2> and `nem_energy` = <|grad Xi|^2>, Xi = xi (x) xi.
-//!   The Xi (nematic) energy is defect-honest: it stays finite across orientation
+//!   The Xi (nematic) energy tolerates defects: it stays finite across orientation
 //!   flips (antiparallel geometry) where the vector xi-energy blows up. Comparing the
 //!   two along a real flow is the numeric face of "Xi-Lipschitz suffices".
 //! - `coherence_w` = <|omega|^{1/2} |grad Xi|^2>, the omega_Xi_crit density: the
-//!   critical, geometry-aware, defect-honest coherence functional whose dissipation
+//!   critical, geometry-aware, defect-tolerant coherence functional whose dissipation
 //!   constant kappa is the object the coupled-Liouville closure hinges on.
 //!
 //! The dissipation constant kappa and the closure margin kappa*g - p^2 are estimated
@@ -55,14 +55,14 @@ pub struct FrameDiagnostics {
     /// Transverse dissipation by the old finite-difference route, and the recovery
     /// fraction `<|grad omega|^2>_fd / <|grad omega|^2>_spectral`, which measures the
     /// finite-difference damping directly (omega is band-limited, so the spectral value
-    /// is exact). Retained as the honest record of how much the old estimator lost.
+    /// is exact). Retained as the record of how much the old estimator lost.
     pub transverse_dissipation_fd: f64,
     pub fd_recovery: f64,
     pub nem_energy: f64,
     /// The same over the high-|omega| region.
     pub xi_energy_hi: f64,
     pub nem_energy_hi: f64,
-    /// omega_Xi_crit density <|omega|^{1/2} |grad Xi|^2> (critical, defect-honest).
+    /// omega_Xi_crit density <|omega|^{1/2} |grad Xi|^2> (critical, defect-tolerant).
     pub coherence_w: f64,
     /// Volume fraction of the high-|omega| region (context for the _hi columns).
     pub hi_fraction: f64,
@@ -103,7 +103,7 @@ pub struct FrameDiagnostics {
     /// Binned on the BUDGET DENSITIES `rho^2 alpha = omega . S omega` and
     /// `rho^2 Phi = |grad omega|^2 - |grad rho|^2`, over 12 logarithmic bins of
     /// `|omega| / max|omega|` above a floor of 1e-3, and grouped in fours for these
-    /// columns. Binning the densities rather than `alpha` and `Phi` separately means no
+    /// columns. Binning the densities and not `alpha` and `Phi` separately needs no
     /// division by `rho^2`, so the low-vorticity void where the director spins
     /// arbitrarily fast stops contaminating the measurement, and each value is literally
     /// that vorticity band's contribution to (PAYOFF).
@@ -116,12 +116,12 @@ pub struct FrameDiagnostics {
     /// Count-weighted log-log fit of the per-bin (PAYOFF) ratio against the bin's mean
     /// `|omega|`, over 12 logarithmic vorticity bins, with its standard error, R^2 and
     /// the number of bins that carried enough samples to be used. The error and R^2 are
-    /// there so a noisy fit is recognised as noisy instead of being read as a trend.
+    /// there so a noisy fit is recognised as noisy and not read as a trend.
     pub cond_slope_stderr: f64,
     pub cond_r2: f64,
     pub cond_nbins: f64,
-    /// The SAME fit run against the FULL dissipation `<|grad omega|^2>` instead of the
-    /// transverse part, i.e. against the actual enstrophy budget rather than the
+    /// The same fit run against the full dissipation `<|grad omega|^2>` in place of the
+    /// transverse part, that is against the actual enstrophy budget and not the
     /// (PAYOFF) weakening of it. If the transverse slope is positive while this one is
     /// not, the longitudinal dissipation `<|grad rho|^2>` is what protects the intense
     /// regions and (PAYOFF) fails precisely because it discards the term doing the work.
@@ -142,13 +142,13 @@ pub struct FrameDiagnostics {
     /// `l3 = Sqrt(rho/|Lap omega|)` (SECOND order). Only `l1` satisfies the exact
     /// decomposition `ratio = Ghat (l1/l_nu)^2`; the other two are separate probes. If e
     /// agrees across all three the departure from viscous equilibrium is physical; if it
-    /// moves with the definition, the framing was ours rather than the flow's.
+    /// moves with the definition, the framing was ours and not the flow's.
     pub e_grad_omega: f64,
     pub e_grad_rho: f64,
     pub e_laplacian: f64,
-    /// THE COLLOCATION CHECK. Every direction-field quantity below divides
+    /// Collocation check. Every direction-field quantity below divides
     /// by `|omega|`, so a null sitting ON a mesh point is evaluated at the
-    /// singularity rather than near it and returns a plausible number that
+    /// singularity and returns a plausible number that
     /// is entirely quadrature artefact. The unperturbed Taylor-Green datum
     /// does exactly that: its nulls lie on the lines `x, y in {0, pi}` of
     /// the planes `z in {0, pi}`, all mesh points for even `n`. At 128^3
@@ -168,10 +168,10 @@ pub struct FrameDiagnostics {
     /// against `5.55` for the same field sampled a half cell off the nulls,
     /// with 1.15 per cent of the domain under the floor. At 64^3 it is
     /// `1.32e28` against `7.13`. The finite-difference column `xi_energy_fd`
-    /// moves from `4.85` to `5.08` over the same pair, which is why the
-    /// condition survived: one route to the quantity looked sane.
+    /// moves from `4.85` to `5.08` over the same pair, and looks sane, which is why
+    /// the condition went unnoticed.
     ///
-    /// The hazard generalises to any symmetric datum whose critical points
+    /// The hazard extends to any symmetric datum whose critical points
     /// land on mesh points. `ic::taylor_green_shifted` moves the mesh off
     /// them for the common one.
     pub min_vorticity: f64,
@@ -187,7 +187,7 @@ pub struct FrameDiagnostics {
 
 /// Below this many cells, a vorticity null is on a mesh point in all but
 /// name and every direction-field column of that frame is quadrature
-/// artefact rather than flow.
+/// artefact and no flow.
 pub const NULL_COLLOCATION_CELLS: f64 = 1e-3;
 
 impl FrameDiagnostics {

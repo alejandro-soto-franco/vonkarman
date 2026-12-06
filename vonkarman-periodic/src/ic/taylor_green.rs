@@ -15,8 +15,8 @@ use vonkarman_core::float::Float;
 /// which vanishes on the planes `z = 0` and `z = pi` wherever `sin(x)` or
 /// `sin(y)` also vanishes, so on the whole lines `x in {0, pi}` and
 /// `y in {0, pi}` of those planes. On a uniform periodic mesh with an even
-/// `n` those are all mesh points, so a null is evaluated AT the singularity
-/// of every direction-field quantity rather than near it.
+/// `n` those are all mesh points, so a null is evaluated at the singularity
+/// of every direction-field quantity.
 ///
 /// What comes back is a plausible number that is entirely quadrature
 /// artefact: at 128^3 the geodesic curvature of a vortex line read of order
@@ -27,9 +27,9 @@ use vonkarman_core::float::Float;
 /// [`taylor_green_shifted`] evaluates the same field off the mesh points
 /// and removes the collocation. `vonkarman_diag::FrameDiagnostics` reports
 /// `min_vorticity`, `null_cell_margin` and `null_fraction` on every frame,
-/// so the condition is visible in the output rather than in the reader.
+/// so the condition is visible in the output.
 ///
-/// The hazard generalises to any symmetric datum whose critical points land
+/// The hazard extends to any symmetric datum whose critical points land
 /// on mesh points; Taylor-Green is the common one.
 pub fn taylor_green<F: Float>(grid: &GridSpec) -> VectorField<F> {
     taylor_green_shifted(grid, 0.0)
@@ -83,7 +83,7 @@ mod tests {
 
     /// The analytic vorticity of the datum, evaluated where the mesh reads
     /// it. Independent of the solver, so this states the collocation as a
-    /// property of the initial condition rather than of a transform.
+    /// property of the initial condition and not of a transform.
     fn min_vorticity_magnitude(n: usize, shift: f64) -> f64 {
         let h = 2.0 * std::f64::consts::PI / n as f64;
         let mut min = f64::INFINITY;
@@ -119,7 +119,7 @@ mod tests {
 
     /// A half-cell shift moves every mesh point off the null planes, so the
     /// smallest sampled `|omega|` is bounded away from zero by a margin
-    /// that shrinks with the mesh rather than vanishing on it.
+    /// that shrinks with the mesh and does not vanish on it.
     #[test]
     fn a_shifted_datum_samples_no_null() {
         for n in [16, 32, 64, 128] {

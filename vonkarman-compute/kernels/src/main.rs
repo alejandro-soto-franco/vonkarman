@@ -288,7 +288,7 @@ mod kernels {
     /// is written plainly so the contraction folds it to `fma(2, n3, -n1)`, and
     /// the outer `exp_full * u + dta * dn` folds to `fma(exp_full, u, dta * dn)`,
     /// two `fma.rn.f64` per real slot (no explicit `mul_add`, which would emit a
-    /// libdevice call instead of letting the backend contract).
+    /// libdevice call and defeat the backend contraction).
     #[kernel]
     #[allow(clippy::too_many_arguments)]
     pub fn etd_stage4(
@@ -331,7 +331,7 @@ mod kernels {
     /// `re*re + im*im` is two products and an add; the fork's FMA contraction
     /// fuses the trailing product into the add as one `fma.rn.f64` per output
     /// (`fma(im, im, re*re)`), with no explicit `mul_add` (which would emit a
-    /// libdevice call instead of letting the backend contract).
+    /// libdevice call and defeat the backend contraction).
     #[kernel]
     pub fn norm_sq_map(inp: &[f64], mut out: DisjointSlice<f64>) {
         let idx = thread::index_1d();
@@ -668,7 +668,7 @@ mod kernels {
     ///
     /// Used by the resident solver to fold two ETD stage nonlinear terms
     /// (`n23 = n2 + n3`) into one buffer before the folded final update, so it
-    /// can hold three spectral stage triples instead of four. Operates element-
+    /// can use three spectral stage triples in place of four. Operates element-
     /// wise over the `2 n` interleaved f64s (one thread per f64), so the real and
     /// imaginary parts are each a single `add.f64` (no products, so no FMA
     /// contraction), BIT-IDENTICAL to the `(n2 + n3)` the [`etd_final`] kernel
@@ -704,7 +704,7 @@ mod kernels {
     /// tolerance (library test `etd_final_folded_matches_cpu_oracle`). It is NOT
     /// guaranteed bit-identical to the `etd_final` kernel: the backend may
     /// associate the three-term sum sub-ULP differently between the two kernels.
-    /// Carrying `n23` in one buffer instead of `n2` and `n3` lets the resident
+    /// Keeping `n23` in one buffer in place of `n2` and `n3` lets the resident
     /// solver drop a stage triple; the net effect on a full step is ~1e-22.
     #[kernel]
     #[allow(clippy::too_many_arguments)]

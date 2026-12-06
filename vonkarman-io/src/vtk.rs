@@ -1,4 +1,4 @@
-//! VTK XML writers (ImageData .vti and PVD time-series) for visualization.
+//! VTK XML writers (ImageData .vti and PVD time-series) for visualisation.
 use base64::Engine;
 use ndarray::Array3;
 use std::io::Write;

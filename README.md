@@ -5,13 +5,13 @@
 [![Rust](https://img.shields.io/badge/Rust-2024_edition-orange.svg)](https://www.rust-lang.org/)
 ![Crates](https://img.shields.io/badge/crates-6-blue)
 
-Multi-precision pseudospectral Navier-Stokes solver with topological diagnostics.
+Rust pseudospectral Navier-Stokes solver with topological diagnostics.
 
 ## Overview
 
-vonkarman is a Rust DNS (direct numerical simulation) solver for the incompressible 3D Navier-Stokes equations on the periodic torus. It targets the quantitative diagnostics defined in a 3D Navier-Stokes regularity project, computing energy spectra, conservation laws, and (in future phases) vortex line topology and reconnection dominance ratios.
+vonkarman is a direct numerical simulation (DNS) solver for the incompressible 3D Navier-Stokes equations on the periodic torus. It computes energy spectra, conservation laws and the diagnostics of a 3D Navier-Stokes regularity project. Vortex line topology and reconnection dominance ratios are planned.
 
-The solver uses a pseudospectral method with ETD-RK4 time integration, dealiased via $3/2$ zero-padding, with adaptive CFL timestepping.
+The solver is pseudospectral with ETD-RK4 time integration. It dealiases by $3/2$ zero-padding and chooses the timestep from the CFL number.
 
 ## Architecture
 
@@ -56,11 +56,11 @@ EOF
 ./target/release/vonkarman run --config tg_re1600.toml
 ```
 
-Output goes to `./output/tg-re1600/diagnostics.parquet`, queryable with DuckDB or Polars.
+DuckDB and Polars can query the output file `./output/tg-re1600/diagnostics.parquet`.
 
 ## Initial conditions
 
-| IC | Description | Key use |
+| IC | Description | Use |
 |----|-------------|---------|
 | Taylor-Green | $\sin(x)\cos(y)\cos(z)$ standard benchmark | Validation, energy decay |
 | ABC/Beltrami | Eigenfunction of curl, $\nabla \times \mathbf{u} = \mathbf{u}$ | Helicity conservation |
@@ -73,12 +73,12 @@ Output goes to `./output/tg-re1600/diagnostics.parquet`, queryable with DuckDB o
 The unperturbed Taylor-Green datum places its vorticity nulls exactly on
 the mesh points of a uniform periodic grid with even `n`. Every diagnostic
 built from the vorticity direction field divides by $|\omega|$ and is
-singular at a null. A node-collocated null is evaluated AT the
+singular at a null. A node-collocated null is evaluated at the
 singularity. At $32^3$ the direction energy $\langle|\nabla\xi|^2\rangle$
 reads `1.96e29` there against `5.55` for the same field sampled a half cell
 away.
 
-`shift` samples the field at $x_i = (i + \mathrm{shift})h$, in cells, which
+`shift` samples the field at $x_i = (i + \mathrm{shift})h$, in cells. This
 moves the mesh off the null planes and leaves the flow alone:
 
 ```toml
@@ -87,47 +87,44 @@ type = "taylor-green"
 shift = 0.5
 ```
 
-`shift` defaults to `0`, which reproduces the canonical benchmark, nulls
-and all. Every frame reports `min_vorticity`, `null_cell_margin` and
-`null_fraction`, and a run whose margin falls below `1e-3` cells logs a
-warning naming the condition once.
+`shift` defaults to `0` and reproduces the canonical benchmark with its
+nulls. Every frame reports `min_vorticity`, `null_cell_margin` and
+`null_fraction`. A run whose margin falls below `1e-3` cells logs one
+warning that names the condition.
 
-The hazard generalises to any symmetric datum whose critical points land on
-mesh points. Taylor-Green is the common one.
+The hazard extends to any symmetric datum whose critical points land on
+mesh points. Taylor-Green is the common case.
 
 ## Time integration
 
-Two integrators:
-
-1. **ETD-RK4** (default): Exponential time differencing with Kassam-Trefethen contour integral $\varphi$-functions. Treats viscous term exactly, eliminating stiffness at high wavenumbers.
-
-2. **Classical RK4**: Standard 4th-order Runge-Kutta for cross-validation. Requires smaller timesteps due to stiff viscous term.
+- ETD-RK4 (default) is exponential time differencing with Kassam-Trefethen contour integral $\varphi$-functions. It integrates the viscous term exactly and removes the stiffness at high wavenumbers.
+- Classical RK4 is the standard fourth-order Runge-Kutta scheme for cross-validation. The stiff viscous term limits it to smaller timesteps.
 
 ## Diagnostics
 
-Every timestep (Tier 1):
+Every timestep (tier 1):
 - Kinetic energy, enstrophy, helicity, superhelicity
 - Maximum vorticity magnitude $\|\boldsymbol{\omega}\|_\infty$
 - Energy and helicity dissipation rates
 - CFL number
 
-Periodic (Tier 2):
+Periodic (tier 2):
 - Shell-averaged energy spectrum $E(k)$
 - Compensated spectrum $k^{5/3} E(k)$
 - Dissipation spectrum $2\nu k^2 E(k)$
 
-Conservation audit runs automatically, flagging energy increases or NaN.
+The conservation audit runs on every run and flags energy increases and NaN.
 
 ## Snapshots
 
-HDF5 snapshots contain full solver state:
+HDF5 snapshots store the full solver state:
 - Physical-space velocity and vorticity
 - Spectral coefficients (exact restart)
 - Grid and physics metadata
 
 ## Precision
 
-Currently `f64`. The `Float` trait is designed for multi-precision: double-double (~31 digits), quad-double (~62 digits), and MPFR (arbitrary) are planned.
+The solver runs in `f64`. The `Float` trait is the extension point for double-double (~31 digits), quad-double (~62 digits) and MPFR (arbitrary precision), none of which is implemented yet.
 
 ## Dependencies
 
@@ -147,7 +144,7 @@ cargo test --lib
 cargo test
 ```
 
-55+ tests cover the numerical core (FFT roundtrip/Parseval, spectral operators, analytical initial conditions, energy decay and dissipation rate) and the I/O layer (Parquet, HDF5 snapshots, end-to-end CLI).
+Over 55 tests cover the numerical core (FFT roundtrip and Parseval, spectral operators, analytical initial conditions, energy decay and dissipation rate) and the I/O layer (Parquet, HDF5 snapshots, end-to-end CLI).
 
 ## License
 

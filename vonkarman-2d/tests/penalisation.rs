@@ -249,7 +249,7 @@ fn the_body_force_matches_the_closed_form_first_substep() {
 
 /// Attaching a body clears the force recorded for the previous one.
 ///
-/// `body_force()` gates on a body being attached rather than on a step having
+/// `body_force()` tests whether a body is attached and not whether a step has
 /// run with that body, so leaving `last_body_force` in place across `set_body`
 /// makes a public accessor report the old body's drag until the next step
 /// overwrites it. Measured at 96 x 48 with a radius 2.0 body replaced by a
@@ -307,7 +307,7 @@ fn attaching_a_body_clears_the_previous_body_s_force() {
 /// count, from the same states, and gave 89.10%. The tolerance below is set to
 /// 35%, a round number with headroom above the first and clear of the second,
 /// so the guard passes the corrected estimator and fails the form a regression
-/// would reintroduce. Both figures come from this configuration rather than
+/// would reintroduce. Both figures come from this configuration and not
 /// from the full-resolution sweep, whose numbers do not transfer.
 ///
 /// This checks sign and flatness only.
@@ -377,7 +377,7 @@ fn the_body_force_estimate_is_stable_under_a_change_in_eta_p() {
 /// The threshold below is 12% on the step-8 fraction, 38% of headroom above the
 /// 8.69% the current edge width produces and well under the 17.58% a mask
 /// sharpened to 0.35 cells produces, the second figure measured at this same
-/// configuration to confirm the guard discriminates rather than only passing.
+/// configuration to confirm the check discriminates.
 /// The grid is rectangular, so this also exercises the dealias mask away from
 /// square cells.
 #[test]

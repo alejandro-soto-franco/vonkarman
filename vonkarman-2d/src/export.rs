@@ -22,16 +22,16 @@ type C = Complex<f64>;
 ///
 /// The first write happens before any frame exists, with `frames` set to the
 /// *planned* count and `complete: false`, so an interrupted run still leaves
-/// a readable `meta.json` rather than none at all. The final write, after
-/// the loop exits normally, carries the *actual* count and `complete: true`.
+/// a readable `meta.json`. The final write, after the loop exits normally,
+/// has the *actual* count and `complete: true`.
 ///
 /// A consumer that reads `meta.json` while `complete` is `false` is reading
 /// a run in progress or one that was interrupted: `frames` there is an upper
 /// bound, not a count, since the loop may have written fewer frames than
-/// planned (or none) before stopping. Such a consumer should trust the
-/// frame files actually present in the output directory over the `frames`
-/// field, and use `complete` rather than comparing `frames` against a
-/// directory listing to tell a finished run from an interrupted one.
+/// planned (or none) before stopping. Such a consumer should read the
+/// frame files present in the output directory and ignore the `frames`
+/// field. `complete` tells a finished run from an interrupted one; a
+/// comparison of `frames` against a directory listing does not.
 ///
 /// `complete: true` means only that this process reached its own
 /// configured `steps`, not that the physical run a user cares about is
@@ -227,8 +227,7 @@ impl CheckpointParams {
 /// Magic bytes identifying a `checkpoint.bin` file.
 const CHECKPOINT_MAGIC: [u8; 8] = *b"VK2DCKPT";
 /// Checkpoint binary layout version. Bump on any layout change and reject
-/// mismatches outright, rather than trying to read an old layout with the
-/// new offsets. Version 2 added `stride`, `spin_up` and a checksum over the
+/// mismatches outright; an old layout is never read with the new offsets. Version 2 added `stride`, `spin_up` and a checksum over the
 /// payload alone to version 1's layout. Version 3 widens that checksum to
 /// cover the header too (with the checksum field itself zeroed), so a
 /// corrupted `step` or `frame` is caught the same way a corrupted payload
@@ -326,8 +325,8 @@ pub struct Checkpoint {
 /// within one filesystem replaces the destination in a single
 /// directory-entry update: there is no instant at which `checkpoint.bin`
 /// exists but holds a partial write, so a crash mid-write leaves the old
-/// checkpoint (or none) rather than a truncated one. That ordering
-/// guarantee alone is not durability: `rename(2)` orders the directory
+/// checkpoint or none, never a truncated one. That ordering
+/// guarantee is not durability: `rename(2)` orders the directory
 /// entry, not the data blocks behind it, so without the two `fsync` calls a
 /// power loss or kernel panic straight after a successful `write_checkpoint`
 /// can leave `checkpoint.bin` naming an extent whose contents never reached
@@ -340,7 +339,7 @@ pub struct Checkpoint {
 /// Materialises the full payload in one `Vec` before writing: at the
 /// production grid (`nx = 3072`, `ny = 1536`) that is `wh`, `gh` and `rh`
 /// together, about 108 MiB. Fine at that size; a much larger grid would
-/// want to stream the arrays out instead of buffering them.
+/// want to stream the arrays out.
 pub fn write_checkpoint(
     dir: &Path,
     step: usize,
@@ -433,8 +432,8 @@ pub fn write_checkpoint(
 /// what a truncated write looks like), or a header-plus-payload checksum
 /// that disagrees with the one stored in the header (a length-preserving
 /// corruption, which the length check alone accepts, whether it lands in
-/// the payload or in a header field such as `step`), rather than reading
-/// past the end or silently zero-filling the gap. Does not check the
+/// the payload or in a header field such as `step`), and never reads
+/// past the end or silently zero-fills the gap. Does not check the
 /// recorded parameters against a config to resume into: call
 /// [`CheckpointParams::verify`] on the returned [`Checkpoint::params`] for
 /// that, since this function has no config to compare against.
@@ -507,8 +506,8 @@ pub fn read_checkpoint(dir: &Path) -> std::io::Result<Checkpoint> {
         )));
     }
     // Recomputed exactly as write_checkpoint computed it: the header up to
-    // but excluding the checksum field, then the payload, skipping over the
-    // stored checksum's own bytes rather than reading them as data.
+    // but excluding the checksum field, then the payload, skipping the
+    // stored checksum's own bytes.
     let actual_checksum = fnv1a64(&[
         &buf[..CHECKPOINT_CHECKSUM_OFFSET],
         &buf[CHECKPOINT_CHECKSUM_OFFSET + 8..],

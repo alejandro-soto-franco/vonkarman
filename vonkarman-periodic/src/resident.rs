@@ -131,12 +131,12 @@ pub struct ResidentSolver {
     /// ETD intermediate state `temp[3]` on the `N` grid.
     temp: [CplxBuf<f64>; 3],
     /// The stage-2 state `a = exp_half * u + dt * a21 * n1`, retained because
-    /// stage 4 propagates it rather than `u_hat`.
+    /// stage 4 propagates it and not `u_hat`.
     a_stage: [CplxBuf<f64>; 3],
 
     /// One N-grid complex scratch (length `cplx_len`) used only by the resident
     /// CFL path: `u_hat[c]` is copied here before the destructive cuFFT C2R so
-    /// the primary state survives. Small (one N-grid complex buffer).
+    /// the primary state stays intact. Small (one N-grid complex buffer).
     cfl_scratch: CplxBuf<f64>,
 
     /// Per-mode ETD coefficient buffers (flat length `cplx_len`), recomputed on
@@ -686,7 +686,7 @@ impl ResidentSolver {
     ///   (`a31 == a21`, as in the CPU solver.)
     /// - stage 4: `temp = exp_half * a + dt * a41 * (2 n3 - n1)`;
     ///   `n4 = nonlinear(temp)`. The linear part propagates the stage-2 state,
-    ///   which is why `a` is held in its own triple rather than in `temp`.
+    ///   which is why `a` has its own triple and does not live in `temp`.
     /// - final: `u = exp_full * u + dt * (b1 n1 + b23 (n2 + n3) + b4 n4)`.
     ///
     /// Each `nonlinear(temp)` writes directly into the matching stage buffer; no
@@ -782,7 +782,7 @@ impl ResidentSolver {
     /// Stage 2 combination `a = exp_half * u_hat + dt * a21 * n1`, per
     /// component, on device.
     ///
-    /// Writes `a_stage` rather than `temp` because stage 3 overwrites `temp`
+    /// Writes `a_stage` and not `temp` because stage 3 overwrites `temp`
     /// while stage 4 still needs `a`.
     fn stage2_axpy(&mut self, dt: f64) {
         for c in 0..3 {
@@ -930,7 +930,7 @@ mod tests {
     use vonkarman_fft::NdrustfftBackend;
 
     /// Builds a CUDA backend on device 0, or returns `None` (printing why) when
-    /// no usable GPU is present, so the test SKIPS rather than fails in CI.
+    /// no usable GPU is present, so the test skips and does not fail in CI.
     fn backend_or_skip() -> Option<CudaBackend> {
         match CudaBackend::new(0) {
             Ok(be) => Some(be),
@@ -959,7 +959,7 @@ mod tests {
                 *v = Complex::new(t.sin() * 1.3 + 0.2, (t * 1.7).cos() * 0.9 - 0.1);
                 t += 0.037;
             }
-            // Zero the k=0 mean so the field is genuinely fluctuating.
+            // Zero the k=0 mean so the field fluctuates.
             u[c][[0, 0, 0]] = Complex::new(0.0, 0.0);
         }
         ops.leray_project(&mut u);
@@ -1714,11 +1714,11 @@ mod tests {
     /// step timing alone is misleading because the solvers do different work per
     /// step (vonkarman's 3/2 padding transforms a 1.5x-larger grid and its
     /// ETD-RK4 does four nonlinear evaluations, whereas hit3d uses the 2/3-rule
-    /// on the N grid), and crucially they take very different step counts:
+    /// on the N grid), and they take very different step counts:
     /// hit3d steps at a fixed dt = 0.001 (10000 steps to t = 10) while this
     /// solver uses the same adaptive CFL bound as the validated CPU path, taking
     /// far larger stable ETD-RK4 steps. Integrating to a fixed physical time
-    /// folds both the per-step cost and the step count into one honest figure.
+    /// folds both the per-step cost and the step count into one figure.
     ///
     /// Reports `WALLTIME,N,nsteps,total_s,perstep_ms` at Re = 1600
     /// (`nu = 1/1600`), matching the reference input exactly.

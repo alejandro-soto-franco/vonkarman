@@ -5,9 +5,9 @@
 //! conventions: state lives in spectral space, the nonlinear term is formed in
 //! physical space and dealiased (2/3 rule), and viscosity is integrated exactly
 //! via an integrating factor (here IF-RK4). Because 2D is cheap, it runs at
-//! 1024^2+ where the fine filaments are genuinely RESOLVED, so passive dye
-//! advecting through it looks like the "incredible" graphics-fluid visuals
-//! without any noise-upres or vorticity-confinement cheats.
+//! 1024^2+ where the fine filaments are resolved. Passive dye advected through
+//! it gives graphics-grade fluid visuals with no noise upresolution or
+//! vorticity confinement.
 //!
 //! Two NON-cancelling dyes (gold density and rust density, each >= 0) are
 //! advected, so turbulent mixing reads as interleaved filaments and an orange
@@ -369,8 +369,8 @@ impl Sim {
     /// Attach a penalised body. The Strang half-step decay factors are cached
     /// here, so this must be called after the time step is fixed.
     ///
-    /// The recorded force is cleared, since [`Self::body_force`] gates on a
-    /// body being attached rather than on a step having run with it, and would
+    /// The recorded force is cleared, since [`Self::body_force`] tests whether a
+    /// body is attached and not whether a step has run with it, so it would
     /// otherwise report the previous body's force for this one.
     pub fn set_body(&mut self, body: Penalisation) {
         let h = 0.5 * self.dt;

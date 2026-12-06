@@ -4,9 +4,8 @@
 //!   cylinder <config.toml>
 //!
 //! Config keys are documented on [`Config`]. Set `checkpoint_every` to a
-//! positive step count to survive an interruption, and `resume = true` to
-//! continue from the checkpoint left in `output_dir` rather than starting
-//! over.
+//! positive step count to recover from an interruption, and `resume = true` to
+//! continue from the checkpoint in `output_dir`.
 
 use std::path::PathBuf;
 
@@ -46,7 +45,7 @@ struct Config {
     /// config that omits this key is unaffected) disables checkpointing.
     #[serde(default)]
     checkpoint_every: usize,
-    /// Resume from the checkpoint in `output_dir` instead of starting from a
+    /// Resume from the checkpoint in `output_dir`. When `false`, start from a
     /// zero initial state. Defaults to `false`, so an existing config that
     /// omits this key starts fresh as before.
     #[serde(default)]
@@ -57,31 +56,31 @@ impl Config {
     /// Checks the invariants nothing else in `main` reproves before using
     /// them. `u_mean` and `re` are divided into below (`dt`, `nu`); zero or
     /// negative either one turns those into an infinity or a NaN and the run
-    /// proceeds to write frames of garbage rather than failing. `stride` is
+    /// writes frames of garbage and does not fail. `stride` is
     /// divided into by `usize::is_multiple_of` in the frame-write guard,
     /// which never panics: unlike the plain `%` form it used to be, `stride
     /// = 0` would silently write exactly one frame (at `step == spin_up`)
-    /// and then none again, rather than failing loudly. A negative
+    /// and then none again with no loud failure. A negative
     /// `sigma_max` makes the fringe factor `exp(-sigma * h)` exceed one, so
-    /// the strip amplifies vorticity instead of draining it; zero is allowed
+    /// the strip amplifies vorticity and does not drain it; zero is allowed
     /// and means no fringe. Grid size and box length are already asserted by
     /// `Spectral2D::new`, so are not repeated here.
     ///
     /// `spin_up` is checked against `steps`: the planned frame count
     /// (written into `meta.json` before the loop starts) is `(steps -
     /// spin_up) / stride + 1`, unchecked `usize` subtraction, which panics
-    /// on underflow rather than the loop's own guard (`step >= spin_up`),
-    /// which simply never writes a frame when `spin_up` exceeds `steps`.
-    /// Asserting here turns that panic into a message that names the actual
-    /// offending values instead of an opaque arithmetic overflow.
+    /// on underflow. The loop's own condition (`step >= spin_up`) writes no
+    /// frame when `spin_up` exceeds `steps`.
+    /// Asserting here turns that panic into a message that names the
+    /// offending values.
     ///
     /// `checkpoint_every` and `resume` need no assertion here.
     /// `checkpoint_every = 0` is a valid, meaningful value (checkpointing
     /// disabled), not an error to catch. Whether `resume` is satisfiable
     /// depends on whether a checkpoint file already exists in `output_dir`,
     /// which is filesystem state this function has no access to and cannot
-    /// check; `main` checks it directly and fails loudly rather than
-    /// silently starting over.
+    /// check; `main` checks it directly and fails loudly
+    /// when the checkpoint is missing.
     fn validate(&self) {
         assert!(
             self.u_mean > 0.0,
@@ -202,7 +201,7 @@ fn main() {
     let planned_frames = (cfg.steps - cfg.spin_up) / cfg.stride + 1;
 
     // Written now, before the loop runs a single step, so an interrupted run
-    // still leaves a readable meta.json instead of none at all: everything
+    // still leaves a readable meta.json: everything
     // here except the frame count is already known, and the frame count is
     // the planned one until the final rewrite at the end of this function
     // marks the run complete. See the doc comment on `export::Meta`.

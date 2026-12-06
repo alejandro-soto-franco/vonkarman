@@ -1,7 +1,7 @@
 [project]
 name = "benchmarks"
 version = "0.1.0"
-description = "Add your description here"
+description = "Benchmark harness comparing vonkarman with hit3d, spectralDNS and Dedalus"
 readme = "README.md"
 authors = [
     { name = "alejandrosotofranco", email = "soto.alejandro2025@gmail.com" }

@@ -466,7 +466,7 @@ impl CufftBackend {
     /// inverse (Z2D) plan, each transforming `batch` tightly-packed 3D arrays per
     /// exec, the two plans sharing ONE work area.
     ///
-    /// This is the throughput variant of [`Self::new_device_only`]. Instead of
+    /// This is the throughput variant of [`Self::new_device_only`]. In place of
     /// one transform per `cufftExec`, the plan does `batch` of them in a single
     /// launch (via `cufftMakePlanMany` with `inembed`/`onembed` NULL, so the
     /// arrays are tightly packed at the natural transform distances: `nx*ny*nz`
@@ -618,7 +618,7 @@ impl CufftBackend {
     /// Binds both cuFFT plans (forward D2Z and inverse Z2D) to `stream`.
     ///
     /// After this call every `r2c_3d_dev`/`c2r_3d_dev` execution is enqueued on
-    /// `stream` rather than the implicit default stream, so cuFFT runs on the
+    /// `stream` and not the implicit default stream, so cuFFT runs on the
     /// same stream as the resident compute backend's kernels (no cross-stream
     /// synchronisation needed between an FFT and the pointwise operators).
     ///
@@ -659,7 +659,7 @@ impl CufftBackend {
     /// `cufftPlan3d` auto-allocates a separate work area per plan IN ADDITION to
     /// the `d_real`/`d_complex` host-path scratch and any caller-owned resident
     /// buffers. `cufftGetSize` reports that per-plan size, so the resident
-    /// memory budget can account for it instead of leaving it uncounted. The two
+    /// memory budget can account for it. The two
     /// plans are queried independently and the sizes added (both are live for the
     /// lifetime of the backend). Returns `(d2z_bytes, z2d_bytes)`.
     ///
@@ -864,7 +864,7 @@ impl FftBackend<f64> for CufftBackend {
             assert_eq!(rc, 0, "cudaMemcpy D2H failed: {rc}");
         }
 
-        // cuFFT inverse is unnormalized; apply 1/N normalization
+        // cuFFT inverse is unnormalised; apply 1/N normalisation
         output.mapv_inplace(|v| v / n_total);
     }
 

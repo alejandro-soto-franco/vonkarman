@@ -411,8 +411,8 @@ fn taylor_green_re1600_resident_128() {
     // N=128 peak is ~1.03e-2 (enstrophy ~16.5 at t~8.68), comfortably inside the
     // band. (Before the dissipation factor was fixed the diagnostic reported
     // 2*nu*z ~ 2.07e-2 and appeared to overshoot; the 256^3 run showed the gap
-    // was this factor of two plus genuine under-resolution, epsilon rising 0.0103
-    // at N=128 to 0.0113 at N=256 toward the Brachet/van Rees 0.0126. See
+    // was this factor of two plus under-resolution, epsilon rising 0.0103
+    // at N=128 to 0.0113 at N=256 towards the Brachet/van Rees 0.0126. See
     // RESULTS.md.)
     assert!(
         peak_epsilon > 0.005 && peak_epsilon < 0.015,
@@ -431,7 +431,7 @@ fn taylor_green_re1600_resident_128() {
 /// it against the N=128 resident run and the Brachet 1983 / van Rees 2011
 /// literature band (peak epsilon ~ 0.0126 near t~9).
 ///
-/// This is the resolution study behind the honest accuracy caveat in RESULTS.md:
+/// This is the resolution study behind the accuracy limits in RESULTS.md:
 /// at N=128 BOTH vonkarman and hit3d over-predict the peak (epsilon ~ 0.020),
 /// which the docs attribute to under-resolution. This run integrates the better-
 /// resolved N=256 grid to completion and REPORTS the peak (it does not assert the

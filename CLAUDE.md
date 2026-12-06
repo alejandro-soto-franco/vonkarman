@@ -41,9 +41,9 @@ Solver state lives in **spectral space** (`u_hat`). Physical-space fields are de
 - Year in all docs and headers: **2026** (never 2025)
 - Edition: Rust 2024
 - Error handling: `thiserror` preferred, `anyhow` secondary
-- Heavy doc comments on every public function
+- Doc comments on every public function
 - Conventional commit messages: `feat/`, `fix/`, `patch/`, `chore/`, `docs/`, `test/`, `style/`
-- No Co-Authored-By lines in commits
+- No attribution trailers in commits
 - No em dashes in any output
 - Integration tests in `<crate>/tests/` directories
 - Check `.wolf/buglog.json` before fixing bugs; log fixes after
@@ -52,10 +52,10 @@ Solver state lives in **spectral space** (`u_hat`). Physical-space fields are de
 
 **Next milestone**: cuFFT GPU backend (v0.2.0)
 - Plan: `docs/superpowers/plans/2026-04-08-cufft-backend.md` (6 tasks, all unchecked)
-- Runtime-loads `libcufft.so` + `libcudart.so` via `libloading` (no compile-time CUDA dep)
-- Auto-fallback to CPU when CUDA unavailable
-- Refactors `Periodic3D` from concrete `NdrustfftBackend` to `Box<dyn FftBackend<f64>>`
-- Adds `--backend` CLI flag and TOML `backend` field
+- Loads `libcufft.so` and `libcudart.so` at runtime via `libloading` (no compile-time CUDA dependency)
+- Falls back to CPU when CUDA is unavailable
+- Changes `Periodic3D` from `NdrustfftBackend` directly to `Box<dyn FftBackend<f64>>`
+- Adds a `--backend` CLI flag and a TOML `backend` field
 
 ## Wolf
 

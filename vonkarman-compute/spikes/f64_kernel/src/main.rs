@@ -15,7 +15,7 @@ use cuda_host::cuda_module;
 mod kernels {
     use super::*;
 
-    /// `out[i] = a[i] * b[i] + a[i]` — a mul-add the fork's FMA
+    /// `out[i] = a[i] * b[i] + a[i]` is a mul-add the fork's FMA
     /// contraction should fuse into a single `fma.rn.f64`.
     #[kernel]
     pub(crate) fn fma_probe(a: &[f64], b: &[f64], mut out: DisjointSlice<f64>) {

@@ -5,7 +5,7 @@ use vonkarman_core::spectral_ops::SpectralOps;
 use vonkarman_fft::FftBackend;
 
 /// Two vortex rings placed head-on along `axis`, set to approach and collide
-/// near the box center.
+/// near the box centre.
 ///
 /// A vortex ring is a torus of azimuthal vorticity. The velocity of a single
 /// ring is recovered from its vorticity by inverting the curl in spectral
@@ -13,15 +13,15 @@ use vonkarman_fft::FftBackend;
 /// construction. Two rings are summed in vorticity before the inversion.
 ///
 /// Parameters:
-/// - `ring_radius` R: radius of each ring centerline circle.
+/// - `ring_radius` R: radius of each ring centreline circle.
 /// - `core_radius` sigma: Gaussian core thickness of the vortex tube.
 /// - `circulation` Gamma: circulation of each ring.
-/// - `separation`: initial distance between the two ring centers along `axis`.
+/// - `separation`: initial distance between the two ring centres along `axis`.
 /// - `axis`: propagation axis (0 = x, 1 = y, 2 = z).
 ///
-/// The two rings carry opposite-signed circulation so both self-propel toward
-/// the box center (a head-on collision). If a smoke run shows the rings flying
-/// apart instead of colliding, swap the sign of `s1`/`s2` below.
+/// The two rings have opposite-signed circulation and self-propel towards
+/// the box centre (a head-on collision). If a smoke run shows the rings flying
+/// apart and not colliding, swap the sign of `s1`/`s2` below.
 pub fn colliding_vortex_rings(
     grid: &GridSpec,
     ring_radius: f64,
@@ -41,15 +41,15 @@ pub fn colliding_vortex_rings(
     let mut e_a = [0.0_f64; 3];
     e_a[axis] = 1.0;
 
-    // Two ring centers, offset along the axis by +/- separation/2.
+    // Two ring centres, offset along the axis by +/- separation/2.
     let half_sep = separation / 2.0;
     let mut c1 = center;
     let mut c2 = center;
     c1[axis] = center[axis] - half_sep;
     c2[axis] = center[axis] + half_sep;
 
-    // Circulation signs chosen so both rings propagate toward the center.
-    // Ring 1 (below center) propagates +axis; ring 2 (above) propagates -axis.
+    // Circulation signs chosen so both rings propagate toward the centre.
+    // Ring 1 (below centre) propagates +axis; ring 2 (above) propagates -axis.
     let s1 = 1.0_f64;
     let s2 = -1.0_f64;
 
@@ -63,7 +63,7 @@ pub fn colliding_vortex_rings(
         Array3::zeros((nx, ny, nz)),
     ];
 
-    // Azimuthal-vorticity contribution of one ring at center `c` with sign `s`.
+    // Azimuthal-vorticity contribution of one ring at centre `c` with sign `s`.
     // Returns the 3 vorticity components at grid point `p`.
     let ring_omega = |p: [f64; 3], c: [f64; 3], s: f64| -> [f64; 3] {
         let r = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
@@ -245,7 +245,7 @@ mod tests {
         // Test: reconstruct |omega| on the grid via spectral curl, then compute
         // the |omega|-weighted mean of |z - z_center|. This must be close to
         // separation/2 = 1.0 (within 35%), proving two cores offset along the
-        // axis rather than a single central blob.
+        // axis and no single central blob.
         let separation = 2.0_f64;
         let n = 48;
         let l = 2.0 * std::f64::consts::PI;

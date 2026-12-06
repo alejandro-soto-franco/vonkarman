@@ -279,7 +279,7 @@ impl Periodic3D {
 
         // Stage 2: a = exp_half * u_hat + dt * a21 * N1, with a21 = (1/2) phi_1(Lh/2).
         //
-        // `a` is retained rather than overwritten because stage 4 propagates it,
+        // `a` is retained because stage 4 propagates it and
         // not u_hat.
         let mut a_stage = [
             Array3::from_elem(shape, zero),
@@ -345,7 +345,7 @@ impl Periodic3D {
         // The linear part propagates the stage-2 state `a`, not u_hat. Writing
         // exp_full * u_hat instead drops the nonlinear content of `a`, since
         // exp_half * a = exp_full * u_hat + dt * exp_half * a21 * N1 and only
-        // the first term survives.
+        // the first term remains.
         for c in 0..3 {
             let mut idx = 0;
             for ix in 0..snx {
@@ -682,7 +682,7 @@ pub fn frame_diagnostics_uhat(
 
     // Parallel inverse FFTs: this diagnostic needs ~22 independent transforms; run
     // them across cores (each on its own cheap backend, which has no shared mutable
-    // state) instead of serially -- the serial CPU FFTs were the diagnostic
+    // state) in place of serially. The serial CPU FFTs were the diagnostic
     // bottleneck at n=256, while the GPU-resident solver does the stepping.
     let par_c2r = |inputs: Vec<Array3<Complex<f64>>>| -> Vec<Array3<f64>> {
         inputs
@@ -770,8 +770,8 @@ pub fn frame_diagnostics_uhat(
     let eps = 1e-6 * wmax.max(1e-30);
 
     // Where the nearest vorticity null sits relative to the mesh. Every
-    // direction-field quantity below divides by |omega|, so a null ON a
-    // mesh point is evaluated at the singularity rather than near it. The
+    // direction-field quantity below divides by |omega|, so a null on a
+    // mesh point is evaluated at the singularity. The
     // unperturbed Taylor-Green datum does exactly that. Measured here,
     // where |omega| and grad omega are both already in hand, and reported
     // on every frame so the condition is in the output rather than in the
@@ -957,7 +957,7 @@ pub fn frame_diagnostics_uhat(
     // band-limited, so it is exact and costs no transform.
     // The band-limited transverse dissipation is the one (PAYOFF) is tested with. The
     // finite-difference form is retained alongside it purely so the damping stays
-    // visible in the output rather than being silently corrected away.
+    // visible in the output and uncorrected.
     let transverse = transverse_spec.clone();
     let transverse_fd = &w2 * &gxi2;
     let full_dissipation = {
@@ -1015,7 +1015,7 @@ pub fn frame_diagnostics_uhat(
     // in each conditional ratio, so it is a clean per-bin average:
     //     <alpha | rho> / (nu <Phi | rho>)  =  sum(alpha) / (nu sum(Phi))  over the bin.
     // Bins the BUDGET DENSITIES themselves, rho^2 alpha = omega . S omega and
-    // rho^2 Phi = |grad omega|^2 - |grad rho|^2, rather than alpha and Phi separately.
+    // rho^2 Phi = |grad omega|^2 - |grad rho|^2, and not alpha and Phi separately.
     // Two reasons. First, (PAYOFF) is an inequality between those two integrals, so a
     // bin's ratio is literally that bin's contribution to it, and the whole-domain
     // payoff_ratio is the count-weighted combination of them. Second, and decisively,
@@ -1134,7 +1134,7 @@ pub fn frame_diagnostics_uhat(
     //   l3 = Sqrt(rho/|Lap omega|)   SECOND order, independent of both first-order forms
     // Each is compared to l_nu = Sqrt(nu/rho) pointwise and averaged per bin, so e_i is the
     // exponent in <l_i/l_nu> ~ rho^(e_i). Only l1 satisfies the exact decomposition
-    // ratio = Ghat (l1/l_nu)^2; l2 and l3 are genuinely separate probes of the same question.
+    // ratio = Ghat (l1/l_nu)^2; l2 and l3 are separate probes of the same question.
     // Each length is defined from RATIOS OF SUMMED SQUARES within the bin, never as a
     // mean of a reciprocal: <rho/|grad omega|> is dominated by cells of near-zero
     // gradient and its arithmetic mean has a heavy tail (a first attempt gave spreads of
@@ -1351,7 +1351,7 @@ mod tests {
     /// either error moves `full_dissipation` by a large factor while the physical-space
     /// `transverse_dissipation` is unaffected.
     /// The reported defect, measured through the solver's own vorticity
-    /// rather than the analytic field: the unperturbed datum puts a null on
+    /// and not the analytic field: the unperturbed datum puts a null on
     /// a mesh point, and a half-cell shift of the same field clears it.
     ///
     /// `null_cell_margin` is the distance from the mesh point attaining
@@ -1596,7 +1596,7 @@ mod tests {
     /// At `nu = 0` every `lambda` is zero, so `exp_full = exp_half = 1`,
     /// `phi1 = 1`, `phi2 = 1/2` and `phi3 = 1/6`, and the Cox-Matthews stages
     /// collapse onto the classical Runge-Kutta ones. Any discrepancy is an
-    /// error in the stage coefficients rather than in the exponential
+    /// error in the stage coefficients and not in the exponential
     /// treatment, which is what makes this the sharpest available test of the
     /// scheme: it isolates the part the `phi` functions cannot mask.
     ///

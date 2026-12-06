@@ -96,7 +96,7 @@ fn re40_drag_and_bubble_match_the_steady_benchmark() {
     }
 
     // Every measurement is taken before any assertion runs, so a failing run
-    // still logs both numbers instead of losing the second to the first.
+    // still logs both numbers.
     println!("Re 40: C_d = {cd:.3}");
     println!("Re 40: bubble L/d = {length:.3}");
 
@@ -133,7 +133,7 @@ fn re100_shedding_frequency_matches_the_benchmark() {
     }
 
     // Dominant frequency by counting upward zero crossings of the mean-removed
-    // transverse velocity, which is robust for a clean periodic signal.
+    // transverse velocity, which is reliable for a clean periodic signal.
     let mean = series.iter().sum::<f64>() / series.len() as f64;
     let s: Vec<f64> = series.iter().map(|x| x - mean).collect();
     let mut crossings = 0usize;

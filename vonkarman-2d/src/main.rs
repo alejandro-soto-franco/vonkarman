@@ -26,7 +26,7 @@ fn main() {
     std::fs::create_dir_all(&out).expect("create outdir");
 
     // Flow + numerics. dt is advective-CFL safe; viscosity is exact (IF-RK4).
-    // Lower nu (higher Re) so the merger sheds and frays instead of staying a
+    // Lower nu (higher Re) so the merger sheds and frays and does not stay a
     // clean spiral; a small band-limited noise breaks symmetry to seed it.
     let dt = 1.5e-3 * (512.0 / n as f64); // finer grid -> smaller step
     let nu = 1.2e-4;

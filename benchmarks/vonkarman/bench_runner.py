@@ -12,7 +12,7 @@ Options:
     --max-steps K       Max steps (overrides config; takes precedence over end-time)
     --repeats N         Number of timed repeats after one warm-up (default: 3)
     --out PATH          Output CSV path (default: benchmarks/results/timing_<solver>.csv)
-    --append            Append to existing CSV instead of overwriting
+    --append            Append to the existing CSV (default: overwrite)
     --solver NAME       Solver label written to CSV (default: vonkarman)
     --notes STR         Free-form notes column value
 
@@ -69,9 +69,8 @@ def load_toml_text(path: str) -> str:
 def patch_toml(toml_text: str, backend: str, resolution: int | None, end_time: float | None, max_steps: int | None, output_dir: str) -> str:
     """Produce a patched TOML string with overrides applied.
 
-    Rather than pulling in a full TOML library, we do line-by-line substitution
-    on the relevant scalar fields. The TOML files here are simple enough that
-    this is robust.
+    Line-by-line substitution on the relevant scalar fields avoids a TOML
+    library. The TOML files here are simple enough for that to be reliable.
     """
     import re
 

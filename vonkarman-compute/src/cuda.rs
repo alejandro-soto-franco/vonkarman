@@ -5,7 +5,7 @@
 //! (`src/ptx/`, see `KERNEL_BUILD.md`). The GPU path is **f64-only** for now:
 //! the [`ComputeBackend`] trait is generic over `F: Float`, but every method
 //! checks `F == f64` and works through the `f64` representation. A non-f64 `F`
-//! triggers a documented panic rather than silent wrong results.
+//! triggers a documented panic and never gives silent wrong results.
 //!
 //! # Complex buffer layout
 //!
@@ -138,7 +138,7 @@ impl Functions {
 /// CUDA guarantees same-stream operations execute in issue order, each fully
 /// completing before the next begins, so a kernel that reads a previous
 /// kernel's output observes the correct data with NO host-side synchronise.
-/// This keeps the GPU busy across a whole resident step instead of idling while
+/// This keeps the GPU busy across a whole resident step and avoids idling while
 /// the host blocks after each launch.
 ///
 /// The consequence for callers: a method returning `Ok(())` means the work is
@@ -165,7 +165,7 @@ pub struct CudaBackend {
     ctx: Arc<CudaContext>,
     /// The PTX module and every kernel handle, loaded ONCE at construction and
     /// reused across all launches. Shared (`Arc`) so a cloned backend reuses
-    /// the same loaded module rather than re-JITing.
+    /// the same loaded module and does not re-JIT.
     funcs: Arc<Functions>,
     /// Count of host<->device transfers issued through the backend's upload and
     /// download methods (`upload_real`/`download_real`/`upload_cplx`/
@@ -195,8 +195,8 @@ impl CudaBackend {
         let ctx = CudaContext::new(ordinal)?;
         ctx.bind_to_thread()?;
         // Load the kernel PTX module and resolve every function handle ONCE
-        // here; the launch helpers reuse these cached handles rather than
-        // re-JITing the module on every launch.
+        // here; the launch helpers reuse these cached handles and never
+        // re-JIT the module on a launch.
         let funcs = Arc::new(Functions::load(&ctx)?);
         Ok(Self {
             ctx,
@@ -542,7 +542,7 @@ impl CudaBackend {
     /// Loads `cudaMemGetInfo` from the CUDA runtime (the same `libcudart.so` the
     /// driver already has resident) through the cuda-core context's library
     /// loader, so the resident run can record ACTUAL device usage (free before
-    /// allocation minus free at peak) rather than only the analytic estimate.
+    /// allocation minus free at peak) in addition to the analytic estimate.
     /// Returns `(free, total)` in bytes.
     ///
     /// # Errors
@@ -1117,9 +1117,9 @@ impl CudaBackend {
     /// it is NOT bit-identical to the GPU `etd_final` kernel, because the backend
     /// may regroup the three-term right-hand sum sub-ULP between the two distinct
     /// kernels. The net effect on a full resident step is ~1e-22, far below the
-    /// 1.52e-15 the step matches the CPU solver to. Carrying `n23` in one buffer
-    /// instead of `n2` and `n3` separately lets the resident solver hold three ETD
-    /// stage triples instead of four.
+    /// 1.52e-15 the step matches the CPU solver to. Keeping `n23` in one buffer
+    /// in place of `n2` and `n3` lets the resident solver use three ETD
+    /// stage triples in place of four.
     #[allow(clippy::too_many_arguments)]
     pub fn etd_final_folded<F: Float>(
         &self,
@@ -1479,7 +1479,7 @@ impl CudaBackend {
         // Step 2: pairwise tree MAX, halving the length each pass.
         // Cached handle (Arc bump); module loaded once at construction.
         let reduce = self.funcs.pairwise_max.clone();
-        // Retain each spent buffer until the function returns rather than dropping
+        // Retain each spent buffer until the function returns; never drop
         // it inside the loop. A `DeviceBuffer` drop calls the SYNCHRONOUS
         // `cuMemFree`, which drains the whole device; freeing per pass therefore
         // inserts a full device sync on every one of the ~log2(n) passes and
@@ -1825,7 +1825,7 @@ mod tests {
     use super::*;
 
     /// Builds a backend on device 0, or returns `None` (printing why) when no
-    /// usable GPU is present so the test SKIPS rather than fails in CI.
+    /// usable GPU is present so the test skips and does not fail in CI.
     fn backend_or_skip() -> Option<CudaBackend> {
         match CudaBackend::new(0) {
             Ok(be) => Some(be),
@@ -1868,7 +1868,7 @@ mod tests {
     /// The GPU kernel computes each component as `a * b - c * d`, which the
     /// fork backend fuses into one `fma.rn.f64`: the second product `c * d` is
     /// rounded once, then `a * b - (c * d)` is computed with a single rounding.
-    /// To compare against a few ULP rather than papering over a ~1 ULP gap, the
+    /// To compare against a few ULP with no ~1 ULP gap left unexplained, the
     /// oracle reproduces that rounding with `f64::mul_add`: `a.mul_add(b, -(c*d))`.
     #[allow(clippy::too_many_arguments)]
     fn cross_oracle_fma(
@@ -2830,7 +2830,7 @@ mod tests {
         // device tree actually runs multiple passes (TAIL = 256).
         for &n in &[1usize, 2, 3, 255, 257, 1000, 4095, 32768, 65537] {
             // Deterministic pseudo-random complex field with non-trivial
-            // mantissas so the reduction order genuinely matters.
+            // mantissas so the reduction order matters.
             let host: Vec<Complex<f64>> = (0..n)
                 .map(|i| {
                     let t = 0.013 * i as f64;

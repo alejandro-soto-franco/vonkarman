@@ -36,10 +36,9 @@
 //! estimator `F = (1 / eta_p) * integral(chi * u)` is exact only for an
 //! *explicit* penalisation term, where the interior velocity scales linearly
 //! with `eta_p`. Under the exponential substep this crate uses, it does not:
-//! the estimator's `1 / eta_p` prefactor amplifies the velocity that survives
-//! across the smoothed mask edge, and that surviving band shrinks slower than
-//! `1 / eta_p` grows, so the estimate diverges as `eta_p -> 0` rather than
-//! converging. [`crate::Sim::body_force`] instead measures the momentum the
+//! the estimator's `1 / eta_p` prefactor amplifies the velocity that remains
+//! across the smoothed mask edge. That band shrinks more slowly than
+//! `1 / eta_p` grows, so the estimate diverges as `eta_p -> 0`. [`crate::Sim::body_force`] instead measures the momentum the
 //! substeps actually remove, which is exact for the scheme as implemented.
 
 use ndarray::Array2;

@@ -3,7 +3,7 @@ use vonkarman_core::float::Float;
 
 /// Anti-parallel vortex tubes initial condition.
 ///
-/// Two straight vortex tubes aligned along the x-axis, centered at
+/// Two straight vortex tubes aligned along the x-axis, centreed at
 /// (y0, z0) and (y0, -z0+Lz), with opposite circulation. A sinusoidal
 /// perturbation in x drives reconnection.
 ///
@@ -13,7 +13,7 @@ use vonkarman_core::float::Float;
 /// Parameters:
 /// - `circulation`: tube circulation Gamma (total vorticity flux)
 /// - `core_radius`: Gaussian core radius sigma
-/// - `separation`: distance between tube centers (2*z0)
+/// - `separation`: distance between tube centres (2*z0)
 /// - `perturbation`: amplitude of x-direction sinusoidal perturbation
 pub fn anti_parallel_tubes<F: Float>(
     grid: &GridSpec,
@@ -60,7 +60,7 @@ pub fn anti_parallel_tubes<F: Float>(
 
     for i in 0..nx {
         let x = F::from_f64(i as f64) * lx / fnx;
-        // Sinusoidal perturbation of tube centerline in y
+        // Sinusoidal perturbation of tube centreline in y
         let dy_pert = perturbation * (two_pi * x / lx).sin();
 
         for j in 0..ny {
@@ -96,7 +96,7 @@ pub fn anti_parallel_tubes<F: Float>(
                 // Tube 2 (-Gamma): u_y = +dz2 * factor2, u_z = -dy2 * factor2
                 v.data[1][[i, j, k]] = -(dz1 * factor1) + dz2 * factor2;
                 v.data[2][[i, j, k]] = dy1 * factor1 - dy2 * factor2;
-                // u_x = 0 for straight tubes (perturbation is in centerline, not velocity)
+                // u_x = 0 for straight tubes (perturbation is in centreline, not velocity)
             }
         }
     }

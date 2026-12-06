@@ -19,7 +19,7 @@ use vonkarman_periodic::{IcType, Periodic3D};
 /// the nonlinear term (which is spectrally exact in the dealiased range)
 /// is computed with fewer aliasing artefacts.
 ///
-/// We use energy error (a scalar) rather than velocity L2 error because
+/// We use energy error (a scalar) and not velocity L2 error because
 /// the velocity field develops nonlinear corrections that are physical,
 /// not numerical error. The energy evolution at very short time is
 /// dominated by the linear viscous decay.

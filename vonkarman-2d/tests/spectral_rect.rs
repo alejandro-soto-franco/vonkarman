@@ -81,7 +81,7 @@ use vonkarman_2d::Sim;
 /// A compact vorticity blob in a uniform stream translates at the stream speed.
 ///
 /// Sized to run in about a second in debug (workspace test budget, see
-/// `CLAUDE.md`): a 32 x 16 grid over 100 steps rather than 128 x 64 over 500,
+/// `CLAUDE.md`): a 32 x 16 grid over 100 steps in place of 128 x 64 over 500,
 /// with `dt` raised so the total advected distance (and so the signal a
 /// missing, halved or sign-flipped mean flow would produce) is unchanged.
 #[test]

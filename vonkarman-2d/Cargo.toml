@@ -3,7 +3,7 @@ name = "vonkarman-2d"
 version.workspace = true
 edition = "2024"
 license = "MIT"
-description = "2D pseudo-spectral incompressible Navier-Stokes (vorticity-streamfunction) with passive scalar transport; a sibling of vonkarman."
+description = "2D pseudo-spectral incompressible Navier-Stokes (vorticity-streamfunction) with passive scalar transport."
 
 [dependencies]
 ndarray = { workspace = true }

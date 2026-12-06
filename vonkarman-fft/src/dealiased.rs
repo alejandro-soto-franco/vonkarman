@@ -36,7 +36,7 @@ pub fn dealiased_cross_product(
         Array3::<f64>::zeros((pg.nx, pg.ny, pg.nz)),
     ];
 
-    // The padded inverse FFT normalizes by 1/(3N/2)^3 (per axis).
+    // The padded inverse FFT normalises by 1/(3N/2)^3 (per axis).
     // We need the physical-space values to be correct, so we scale
     // the padded spectral coefficients by (3N/2)^3 / N^3 = (3/2)^3
     // to compensate for the larger grid.
@@ -98,11 +98,11 @@ pub fn dealiased_cross_product(
         padded_backend.r2c_3d(&cross_phys[c], &mut cross_hat_padded[c]);
     }
 
-    // Step 5: truncate back to original spectral size and normalize.
-    // The forward FFT on the padded grid produces unnormalized coefficients
+    // Step 5: truncate back to original spectral size and normalise.
+    // The forward FFT on the padded grid produces unnormalised coefficients
     // that are (3/2)^3 times larger than the original grid's convention.
-    // Divide by (3N/2)^3 to normalize, then multiply by N^3 to get the
-    // original grid's unnormalized convention.
+    // Divide by (3N/2)^3 to normalise, then multiply by N^3 to get the
+    // original grid's unnormalised convention.
     // Net factor: N^3 / (3N/2)^3 = 1/scale
     let inv_scale = 1.0 / scale;
     for c in 0..3 {

@@ -24,7 +24,7 @@ only against serial `libfftw3`, so this is fine.
 Existing pre-run output files (`stat1.gp`, `stat2.gp`, `es.gp`, `d0000.txt`,
 `tg_re01600.64.010100`) confirm the solver was run at N=256, Re=1600 to t=10.0 (10,100
 timesteps, IPRNT1=100). These cover the canonical test case (the input file actually uses
-N=256 rather than N=128; the benchmark compares at whatever N the run used).
+N=256 and the benchmark compares at whatever N the run used).
 
 Running `parse_output.py` on the existing `stat1.gp` produces `results/hit3d.csv` with
 100 rows, t in [0.1, 10.0], peak enstrophy 2.066e+01 at t=8.9.
@@ -96,7 +96,7 @@ the pure numpy run but may be more stable with larger dt.
 | Dedalus | 3.0.5 in dedalus/.venv | dedalus |
 | Python | 3.14 (all .venv) | all Python solvers |
 
-## What the gamut can fairly compare on this box
+## Comparisons available on this box
 
 **Full DNS time series (energy + enstrophy + dissipation):** hit3d at N=256, Re=1600.
 The existing pre-run output is already parsed into `results/hit3d.csv` (100 rows,
@@ -118,8 +118,8 @@ initial condition spectrum shape in vonkarman, not for Taylor-Green accuracy val
 parallel runs, or MPI-parallel Python (mpi4py-fft MPI parallelism was not tested
 and is not required by the current scripts).
 
-Honest summary: three of the four solvers (hit3d, spectraldns, dedalus) are fully
+Summary: three of the four solvers (hit3d, spectraldns, dedalus) are fully
 available for Taylor-Green vortex accuracy benchmarking on this box. turbogenpy
-provides IC spectrum comparison only. The gamut can produce a three-way DNS comparison
+provides IC spectrum comparison only. The set can produce a three-way DNS comparison
 against vonkarman on energy decay and (for hit3d and spectraldns) enstrophy and
 dissipation rate.
