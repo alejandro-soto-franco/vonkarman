@@ -14,7 +14,9 @@ use vonkarman_core::spectral_ops::SpectralOps;
 /// - `seed`: RNG seed for reproducibility
 /// - `fft_backend`: needed to transform back to physical space
 ///
-/// The field is made divergence-free via Leray projection.
+/// The field is made divergence-free via Leray projection. To preserve the
+/// real-field constraint and a spectrally unambiguous derivative, even-grid
+/// Nyquist planes are omitted and the z=0 plane is conjugate paired.
 pub fn random_isotropic(
     grid: &GridSpec,
     k_peak: f64,
@@ -28,7 +30,7 @@ pub fn random_isotropic(
     let zero = Complex { re: 0.0, im: 0.0 };
 
     // Simple xorshift64 RNG for reproducibility without external deps
-    let mut rng_state = seed;
+    let mut rng_state = if seed == 0 { 0x9e3779b97f4a7c15 } else { seed };
     let mut next_f64 = || -> f64 {
         rng_state ^= rng_state << 13;
         rng_state ^= rng_state >> 7;
@@ -47,6 +49,22 @@ pub fn random_isotropic(
     for ix in 0..snx {
         for iy in 0..sny {
             for iz in 0..snz {
+                // Even-axis Nyquist samples have no unique signed derivative.
+                // Omit them in this band-limited initial condition, rather
+                // than projecting incompatible conjugate modes.
+                if (grid.nx % 2 == 0 && ix == grid.nx / 2)
+                    || (grid.ny % 2 == 0 && iy == grid.ny / 2)
+                    || (grid.nz % 2 == 0 && iz == grid.nz / 2)
+                {
+                    continue;
+                }
+                let pair_x = (grid.nx - ix) % grid.nx;
+                let pair_y = (grid.ny - iy) % grid.ny;
+                // On the retained z=0 plane, both members of a conjugate
+                // pair are stored explicitly. Assign each orbit only once.
+                if iz == 0 && (ix, iy) > (pair_x, pair_y) {
+                    continue;
+                }
                 let k_mag = ops.k_mag_sq[[ix, iy, iz]].sqrt();
                 if k_mag < 1e-10 {
                     continue; // skip DC
@@ -59,10 +77,14 @@ pub fn random_isotropic(
 
                 for c in 0..3 {
                     let phase = 2.0 * std::f64::consts::PI * next_f64();
-                    u_hat[c][[ix, iy, iz]] = Complex {
+                    let value = Complex {
                         re: amplitude * phase.cos(),
                         im: amplitude * phase.sin(),
                     };
+                    u_hat[c][[ix, iy, iz]] = value;
+                    if iz == 0 {
+                        u_hat[c][[pair_x, pair_y, 0]] = value.conj();
+                    }
                 }
             }
         }
@@ -80,11 +102,7 @@ pub fn random_isotropic(
                 for iz in 0..snz {
                     let mag2 =
                         u_hat[c][[ix, iy, iz]].re.powi(2) + u_hat[c][[ix, iy, iz]].im.powi(2);
-                    let weight = if iz == 0 || iz == grid.nz / 2 {
-                        1.0
-                    } else {
-                        2.0
-                    };
+                    let weight = vonkarman_core::spectral_ops::r2c_weight(iz, grid.nz);
                     current_energy += weight * mag2;
                 }
             }

@@ -13,6 +13,8 @@ vonkarman is a direct numerical simulation (DNS) solver for the incompressible 3
 
 The solver is pseudospectral with ETD-RK4 time integration. It dealiases by $3/2$ zero-padding and chooses the timestep from the CFL number.
 
+The 0.3.1 spectral correction fixes odd-grid frequency indexing, real-transform weighting, physical shell bounds and the conjugate symmetry of random initial fields. The corrected CPU contracts are tested against analytic Fourier modes; the optional [Tarskian](https://github.com/alejandro-soto-franco/tarskian) arithmetic receipt is in [verify/spectral_contract](verify/spectral_contract). These tests do not establish general Navier–Stokes regularity.
+
 ## Architecture
 
 ```

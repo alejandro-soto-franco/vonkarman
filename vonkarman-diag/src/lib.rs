@@ -8,4 +8,6 @@ pub mod spectrum;
 pub use audit::{ConservationAudit, Violation};
 pub use frame::FrameDiagnostics;
 pub use scalar::ScalarDiagnostics;
-pub use spectrum::{compensated_spectrum, dissipation_spectrum, energy_spectrum};
+pub use spectrum::{
+    compensated_spectrum, dissipation_spectrum, energy_spectrum, modal_dissipation_spectrum,
+};
