@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-### 0.3.1 spectral correction
+- Correct the canonical Taylor–Green sampling guidance: half-cell shifts can still collocate initial nulls on odd grids and grids congruent to 2 modulo 4. An eighth-cell shift avoids initial coordinate multiples of π/2, without guaranteeing finite clearance or absence of later nulls.
+- Flag roundoff-scale sampled vorticity independently of its gradient ratio; degenerate nulls could otherwise pass the margin gate.
+- Separate the short-time energy smoke test from exact projected nonlinear acceleration and ABC finite-time modal-decay witnesses.
+
+## 0.3.1
+
+### Spectral correction
 
 - Correct odd-axis signed DFT frequencies and the padding/truncation index.
 - Count an odd last R2C plane twice; only DC and an even Nyquist plane count once.
@@ -12,7 +18,7 @@
 
 ### Vorticity nulls on mesh points
 - The unperturbed Taylor–Green datum places its vorticity nulls exactly on the mesh points of a uniform periodic grid with even `n`. Every diagnostic built from the vorticity direction field is singular at a null. At `32^3` the shipped `xi_energy` column reads `1.96e29` there against `5.55` for the same field sampled a half cell away, The value was quadrature artefact. `xi_energy_fd` moved from `4.85` to `5.08` over the same pair and looked sane.
-- `ic::taylor_green_shifted` samples the field at `x_i = (i + shift) h`, in cells. `IcType::TaylorGreen` takes `shift`, default `0`. An existing config reproduces the canonical benchmark unchanged. `shift = 0.5` puts the mesh furthest from the null planes.
+- `ic::taylor_green_shifted` samples the field at `x_i = (i + shift) h`, in cells. `IcType::TaylorGreen` takes `shift`, default `0`. An existing config reproduces the canonical benchmark unchanged. The half-cell example cleared nulls at the reported 32³ resolution; see the newer guidance for odd and non-power-of-two grids.
 - `FrameDiagnostics` reports `min_vorticity`, `null_cell_margin` (the distance in cells from the mesh point attaining `min |omega|` to the null it approaches) and `null_fraction` (the volume fraction under the floor at which `xi` is regularised). `null_is_collocated` reads the margin against `NULL_COLLOCATION_CELLS`. `FrameWriter` logs the condition once per run.
 - The three columns are appended to the frame CSV and do not disturb a reader that maps by position. A test asserts the header and the row agree on column count.
 

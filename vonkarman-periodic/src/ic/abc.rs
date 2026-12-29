@@ -5,7 +5,8 @@ use vonkarman_core::float::Float;
 ///
 /// u = (A*sin(z) + C*cos(y), B*sin(x) + A*cos(z), C*sin(y) + B*cos(x))
 ///
-/// This is an eigenfunction of curl: curl(u) = u (when A=B=C=1).
+/// On the canonical 2π cube this satisfies curl(u) = u for any
+/// A, B, C. Consequently u(t) = exp(-νt) u(0) exactly in unforced NS.
 /// Helicity density h = u . omega = u . u = |u|^2 everywhere.
 /// Standard test for helicity conservation in NS solvers.
 ///

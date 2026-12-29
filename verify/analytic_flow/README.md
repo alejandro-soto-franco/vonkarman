@@ -1,0 +1,7 @@
+# Canonical analytic flow witnesses
+
+The initial Taylor–Green field is on the periodic 2π cube. The exact mean-zero pressure is (cos(2x)+cos(2y))(2+cos(2z))/16; the projected inviscid acceleration is (-sin(2x)cos(2z), -sin(2y)cos(2z), (cos(2x)+cos(2y))sin(2z))/8. Its spatial mean squared norm is 1/64, including a nonzero 1/128 vertical contribution. It is orthogonal in L² to the initial velocity, whose kinetic energy is 1/8. The viscous initial derivative adds -3νu. The symbolic witness uses exact trigonometric identities and integrals, independently of the FFT solver.
+
+The eighth-cell sampling guarantee is a parity result, not a floating-point certificate: 8i+1 cannot equal 2Nm. Every sine/cosine factor is bounded below by sin(π/(4N)) in magnitude, and one x-factor is at least 1/√2. Hence the cubic minimum has lower bound sin²(π/(4N))/√2, and evaluating the first node yields upper bound √6 cos(π/(4N)) sin²(π/(4N)). Both scale as N⁻². Precision and subsequent dynamical nulls still require diagnostic care.
+
+Run `python witness.py` with SymPy for the exact symbolic and finite parity controls. The native `analytic_flow_contract` regression exercises the dealiased projection, actual ETD evolution of a Beltrami datum, and physical diagnostic sampling, rather than inferring solver correctness solely from the symbolic witness. Controls are scoped to the canonical domain, not general flows or GPU parity.

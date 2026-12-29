@@ -4,9 +4,10 @@ use vonkarman_core::float::Float;
 /// Taylor–Green vortex initial condition:
 ///   u = ( sin(x) cos(y) cos(z), -cos(x) sin(y) cos(z), 0 )
 ///
-/// Standard benchmark for pseudospectral NS solvers. At Re = 1600,
-/// enstrophy peaks at t ~ 8-9. Energy decays as E(t) = E(0) * exp(-2*nu*t)
-/// for short times (before nonlinear effects dominate).
+/// Standard benchmark for pseudospectral NS solvers. On the canonical
+/// 2π cube, E(0)=1/8 and E′(0)=-6ν E(0). The exponential
+/// E(0) exp(-6νt) is only a short-time linear reference: nonlinear
+/// evolution immediately generates additional modes.
 ///
 /// # Vorticity nulls sit on grid nodes
 ///
@@ -25,7 +26,8 @@ use vonkarman_core::float::Float;
 /// exactly `1.0000`, the diagnostic reading itself.
 ///
 /// [`taylor_green_shifted`] evaluates the same field off the mesh points
-/// and removes the collocation. `vonkarman_diag::FrameDiagnostics` reports
+/// and can remove initial collocation (see its shift conditions).
+/// `vonkarman_diag::FrameDiagnostics` reports
 /// `min_vorticity`, `null_cell_margin` and `null_fraction` on every frame,
 /// so the condition is visible in the output.
 ///
@@ -37,15 +39,23 @@ pub fn taylor_green<F: Float>(grid: &GridSpec) -> VectorField<F> {
 
 /// [`taylor_green`] sampled at `x_i = (i + shift) h`, in cells.
 ///
-/// `shift = 0` reproduces the canonical datum exactly, nulls on nodes and
-/// all. Any `shift` outside the integers moves every mesh point off the
-/// null planes: the field is unchanged, only where it is read moves, so the
-/// flow this evolves is the same Taylor–Green vortex translated by a
-/// fraction of a cell. A half cell, `shift = 0.5`, puts the mesh as far
-/// from the null planes as it goes.
+/// `shift = 0` reproduces the canonical datum, including its node nulls.
+/// On the canonical 2π-periodic cube, `shift = 0.125` avoids every initial
+/// coordinate multiple of π/2: 8i+1=2Nm would equate an odd and an even
+/// integer. Every sine and cosine factor in the analytic vorticity is
+/// therefore nonzero. This works independently for each axis count.
+/// Half-cell shift is not universal: odd N samples π, and N=2 mod 4
+/// samples π/2, both producing genuine nulls when all axes coincide.
 ///
-/// The energy and the divergence are invariant under the translation, so
-/// the analytic checks on the canonical datum hold for any `shift`.
+/// On a cubic N³ mesh, let s = sin(π/(4N)). All sine/cosine factors
+/// have magnitude at least s, and either |cos x| or |sin x| is at
+/// least 1/√2, so one of omega_x or omega_y has magnitude ≥ s²/√2.
+/// The first node gives |omega| = √6 cos(π/(4N)) s². Thus the minimum
+/// exact initial magnitude is Θ(N⁻²), rather than bounded uniformly.
+/// This does not guarantee finite numerical clearance, later dynamical
+/// null avoidance, or anything for arbitrary physical periods.
+/// Keep the solver's null diagnostics active. Translation invariance of
+/// continuous energy and divergence applies on the canonical periodic cube.
 pub fn taylor_green_shifted<F: Float>(grid: &GridSpec, shift: f64) -> VectorField<F> {
     let mut v = VectorField::zeros(*grid);
     let nx = grid.nx;
@@ -117,16 +127,28 @@ mod tests {
         }
     }
 
-    /// A half-cell shift moves every mesh point off the null planes, so the
-    /// smallest sampled `|omega|` is bounded away from zero by a margin
-    /// that shrinks with the mesh and does not vanish on it.
+    /// The half-cell recommendation fails on odd N and N=2 mod 4.
     #[test]
-    fn a_shifted_datum_samples_no_null() {
-        for n in [16, 32, 64, 128] {
-            let min = min_vorticity_magnitude(n, 0.5);
+    fn half_cell_is_not_universal() {
+        for n in [5, 6, 7, 9, 10, 11, 15, 17] {
+            assert!(min_vorticity_magnitude(n, 0.5) < 1e-12, "n={n}");
+        }
+        for n in [8, 12, 16, 32] {
+            assert!(min_vorticity_magnitude(n, 0.5) > 1e-6, "n={n}");
+        }
+    }
+
+    #[test]
+    fn eighth_cell_clears_initial_canonical_nulls() {
+        for n in [5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 32, 64, 128] {
+            let min = min_vorticity_magnitude(n, 0.125);
+            let theta = std::f64::consts::PI / (4.0 * n as f64);
+            let s2 = theta.sin().powi(2);
+            let lower = s2 / 2.0_f64.sqrt();
+            let upper = 6.0_f64.sqrt() * theta.cos() * s2;
             assert!(
-                min > 1e-6,
-                "n={n}: a half-cell shift must clear the nulls, min |omega| = {min:e}"
+                min >= lower - 1e-14 && min <= upper + 1e-14,
+                "n={n}: min |omega|={min:e}, bounds [{lower:e},{upper:e}]"
             );
         }
     }
@@ -153,7 +175,7 @@ mod tests {
             }
             e * 0.5 / vol
         };
-        for shift in [0.25, 0.5, 0.75] {
+        for shift in [0.125, 0.25, 0.5, 0.75] {
             assert!(
                 (energy(shift) - 0.125).abs() < 1e-6,
                 "shift {shift}: energy {} != 1/8",

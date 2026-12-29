@@ -156,9 +156,11 @@ pub struct FrameDiagnostics {
     /// share returned exactly `1.0000`.
     ///
     /// `min_vorticity` is `min |omega|` over the grid. `null_cell_margin`
-    /// is the distance from the mesh point that attains it to the null it
-    /// is approaching, in cells: `min|omega| / (|grad omega| h)` at that
-    /// point, first order in the mesh. Below about `1e-3` a null is on a
+    /// is a first-order scalar clearance indicator in cells:
+    /// `min|omega| / (|grad omega| h)` at the minimum, not an exact
+    /// distance to the zero set. The periodic solver reports zero for
+    /// roundoff-scale sampled magnitudes, even at degenerate nulls.
+    /// Below about `1e-3` a null is on a
     /// node in all but name and no direction-field column of that frame
     /// means anything. `null_fraction` is the volume fraction below the
     /// `1e-6 max|omega|` floor at which `xi` is regularised, which says how
@@ -172,8 +174,9 @@ pub struct FrameDiagnostics {
     /// the condition went unnoticed.
     ///
     /// The hazard extends to any symmetric datum whose critical points
-    /// land on mesh points. `ic::taylor_green_shifted` moves the mesh off
-    /// them for the common one.
+    /// land on mesh points. The canonical Taylor–Green datum with an eighth-
+    /// cell shift has no exact initial mesh nulls, but no uniform numerical
+    /// clearance or later-time null avoidance is guaranteed.
     pub min_vorticity: f64,
     pub null_cell_margin: f64,
     pub null_fraction: f64,
