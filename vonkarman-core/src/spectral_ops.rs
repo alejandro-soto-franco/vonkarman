@@ -8,7 +8,7 @@ use num_complex::Complex;
 /// Only DC and the Nyquist plane of an even-sized axis are self-conjugate.
 #[inline]
 pub fn r2c_weight(index: usize, extent: usize) -> f64 {
-    if index == 0 || (extent % 2 == 0 && index == extent / 2) {
+    if index == 0 || (extent & 1 == 0 && index == extent / 2) {
         1.0
     } else {
         2.0

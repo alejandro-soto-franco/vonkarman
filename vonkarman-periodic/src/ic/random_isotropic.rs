@@ -52,9 +52,9 @@ pub fn random_isotropic(
                 // Even-axis Nyquist samples have no unique signed derivative.
                 // Omit them in this band-limited initial condition, rather
                 // than projecting incompatible conjugate modes.
-                if (grid.nx % 2 == 0 && ix == grid.nx / 2)
-                    || (grid.ny % 2 == 0 && iy == grid.ny / 2)
-                    || (grid.nz % 2 == 0 && iz == grid.nz / 2)
+                if (grid.nx & 1 == 0 && ix == grid.nx / 2)
+                    || (grid.ny & 1 == 0 && iy == grid.ny / 2)
+                    || (grid.nz & 1 == 0 && iz == grid.nz / 2)
                 {
                     continue;
                 }
