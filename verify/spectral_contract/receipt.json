@@ -166,6 +166,9 @@
     "physical_squared_magnitude": 72,
     "correct_shell": 8
   },
-  "tarskian_checked_unsigned_products": 4238,
+  "real_plane_projector_cases": 152,
+  "exact_modal_dissipation": "1/8",
+  "shell_center_approximation": "1/16",
+  "tarskian_checked_unsigned_products": 6066,
   "scope": "Finite exact indexing and arithmetic witnesses, not a proof of the FFT implementation or fluid solution."
 }
