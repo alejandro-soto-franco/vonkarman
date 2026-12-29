@@ -24,8 +24,9 @@ pub enum IcType {
         /// The canonical datum puts its vorticity nulls exactly on the mesh
         /// points of a uniform periodic grid, where every direction-field
         /// diagnostic is singular. `shift = 0` keeps that datum, which is
-        /// what a reproduction of the benchmark wants; any fractional shift
-        /// moves the mesh off the null planes, `0.5` maximally so. See
+        /// what a reproduction of the benchmark wants. On the canonical 2π
+        /// cube, `0.125` removes initial null collocation for any axis count.
+        /// Half-cell shifts can fail on odd and N=2 mod 4 grids. See
         /// [`taylor_green_shifted`].
         #[serde(default)]
         shift: f64,

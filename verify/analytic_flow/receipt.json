@@ -1,0 +1,10 @@
+{
+  "symbolic_residuals_zero": true,
+  "abc_arbitrary_amplitudes_beltrami_and_laplacian": true,
+  "initial_energy": "1/8",
+  "rhs_mean_square": "1/64",
+  "rhs_z_mean_square": "1/128",
+  "u_rhs_inner_product": "0",
+  "parity_controls": 8256,
+  "minimum_vorticity_asymptotic": "Theta(N^-2), canonical cube at 1/8 shift"
+}

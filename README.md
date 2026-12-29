@@ -73,7 +73,7 @@ DuckDB and Polars can query the output file `./output/tg-re1600/diagnostics.parq
 ### Vorticity nulls on mesh points
 
 The unperturbed Taylor–Green datum places its vorticity nulls exactly on
-the mesh points of a uniform periodic grid with even `n`. Every diagnostic
+the mesh points of a uniform periodic grid (including every grid origin). Every diagnostic
 built from the vorticity direction field divides by $|\omega|$ and is
 singular at a null. A node-collocated null is evaluated at the
 singularity. At $32^3$ the direction energy $\langle|\nabla\xi|^2\rangle$
@@ -81,18 +81,25 @@ reads `1.96e29` there against `5.55` for the same field sampled a half cell
 away.
 
 `shift` samples the field at $x_i = (i + \mathrm{shift})h$, in cells. This
-moves the mesh off the null planes and leaves the flow alone:
+translates the initial field on the canonical 2π-periodic cube. An eighth-cell
+shift avoids initial null collocation for every axis count:
 
 ```toml
 [initial_condition]
 type = "taylor-green"
-shift = 0.5
+shift = 0.125
 ```
 
 `shift` defaults to `0` and reproduces the canonical benchmark with its
-nulls. Every frame reports `min_vorticity`, `null_cell_margin` and
+nulls. The half-cell shift used in the 32³ example above is not universal:
+odd N and N=2 mod 4 can still sample genuine initial nulls. No fixed shift
+guarantees finite numerical clearance at every resolution or at later times.
+Every frame reports `min_vorticity`, `null_cell_margin` and
 `null_fraction`. A run whose margin falls below `1e-3` cells logs one
-warning that names the condition.
+warning that names the condition. The margin is a first-order scalar
+indicator, not an exact distance to the zero set; the diagnostic sets it to
+zero at a sampled magnitude within 64 machine epsilons of the field maximum,
+including degenerate nulls where the vorticity gradient also vanishes.
 
 The hazard extends to any symmetric datum whose critical points land on
 mesh points. Taylor–Green is the common case.

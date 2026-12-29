@@ -776,8 +776,9 @@ pub fn frame_diagnostics_uhat(
             }
         }
         // |grad omega| at that point, Frobenius over the 3x3 of spectral
-        // derivatives. The distance to the null is min|omega| / |grad omega|
-        // to first order; dividing by h states it in cells.
+        // derivatives. The scalar ratio min|omega| / |grad omega| is a
+        // first-order clearance indicator; dividing by h states it in cells.
+        // It is not a general distance-to-zero calculation.
         let (i, j, k) = at;
         let mut g2 = 0.0_f64;
         for a in 0..3 {
@@ -785,7 +786,16 @@ pub fn frame_diagnostics_uhat(
                 g2 += gradw(a, b)[[i, j, k]].powi(2);
             }
         }
-        let margin = if g2 > 0.0 {
+        // A degenerate null can make both min|omega| and |grad omega|
+        // vanish. Their ratio then becomes roundoff-dominated and can
+        // incorrectly look like a safe positive distance. Independently
+        // flag a sampled magnitude at the numerical floor of this field.
+        let at_numerical_floor = min.is_finite()
+            && wmax.is_finite()
+            && (wmax == 0.0 || min / wmax <= 64.0 * f64::EPSILON);
+        let margin = if at_numerical_floor {
+            0.0
+        } else if g2 > 0.0 {
             min / (g2.sqrt() * h)
         } else {
             f64::INFINITY
