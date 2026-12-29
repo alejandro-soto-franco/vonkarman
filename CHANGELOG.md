@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 0.3.1 spectral correction
+
+- Correct odd-axis signed DFT frequencies and the padding/truncation index.
+- Count an odd last R2C plane twice; only DC and an even Nyquist plane count once.
+- Bound spectral shells by physical wavenumbers, not grid indices. Add modal viscous dissipation spectra while retaining the shell-center approximation.
+- Pair conjugate phases in random initial conditions and omit even Nyquist planes; seed zero now selects a deterministic nonzero generator state. Seeded random fields change from previous releases.
+- Add independent exact projection, Parseval, mixed-mode dealiased product, real-field energy and divergence tests. Qualification includes CPU Fourier and periodic solver tests, not a general regularity or GPU proof.
+
 ### Vorticity nulls on mesh points
 - The unperturbed Taylor–Green datum places its vorticity nulls exactly on the mesh points of a uniform periodic grid with even `n`. Every diagnostic built from the vorticity direction field is singular at a null. At `32^3` the shipped `xi_energy` column reads `1.96e29` there against `5.55` for the same field sampled a half cell away, The value was quadrature artefact. `xi_energy_fd` moved from `4.85` to `5.08` over the same pair and looked sane.
 - `ic::taylor_green_shifted` samples the field at `x_i = (i + shift) h`, in cells. `IcType::TaylorGreen` takes `shift`, default `0`. An existing config reproduces the canonical benchmark unchanged. `shift = 0.5` puts the mesh furthest from the null planes.

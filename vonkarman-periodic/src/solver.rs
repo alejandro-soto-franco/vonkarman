@@ -444,11 +444,7 @@ impl Domain<f64> for Periodic3D {
                     for iz in 0..snz {
                         let mag2 = self.u_hat[c][[ix, iy, iz]].re.powi(2)
                             + self.u_hat[c][[ix, iy, iz]].im.powi(2);
-                        let weight = if iz == 0 || iz == self.grid.nz / 2 {
-                            1.0
-                        } else {
-                            2.0
-                        };
+                        let weight = vonkarman_core::spectral_ops::r2c_weight(iz, self.grid.nz);
                         e += weight * mag2;
                     }
                 }
@@ -475,11 +471,7 @@ impl Domain<f64> for Periodic3D {
                     for iz in 0..snz {
                         let mag2 = omega_hat[c][[ix, iy, iz]].re.powi(2)
                             + omega_hat[c][[ix, iy, iz]].im.powi(2);
-                        let weight = if iz == 0 || iz == self.grid.nz / 2 {
-                            1.0
-                        } else {
-                            2.0
-                        };
+                        let weight = vonkarman_core::spectral_ops::r2c_weight(iz, self.grid.nz);
                         ens += weight * mag2;
                     }
                 }
@@ -507,11 +499,7 @@ impl Domain<f64> for Periodic3D {
                         let u = self.u_hat[c][[ix, iy, iz]];
                         let o = omega_hat[c][[ix, iy, iz]];
                         let dot = u.re * o.re + u.im * o.im;
-                        let weight = if iz == 0 || iz == self.grid.nz / 2 {
-                            1.0
-                        } else {
-                            2.0
-                        };
+                        let weight = vonkarman_core::spectral_ops::r2c_weight(iz, self.grid.nz);
                         h += weight * dot;
                     }
                 }
@@ -545,11 +533,7 @@ impl Domain<f64> for Periodic3D {
                         let o = omega_hat[c][[ix, iy, iz]];
                         let co = curl_omega_hat[c][[ix, iy, iz]];
                         let dot = o.re * co.re + o.im * co.im;
-                        let weight = if iz == 0 || iz == self.grid.nz / 2 {
-                            1.0
-                        } else {
-                            2.0
-                        };
+                        let weight = vonkarman_core::spectral_ops::r2c_weight(iz, self.grid.nz);
                         h2 += weight * dot;
                     }
                 }
@@ -967,18 +951,12 @@ pub fn frame_diagnostics_uhat(
         // without assuming any transform convention. The r2c layout halves the LAST
         // axis (spectral_shape = (nx, ny, nz/2 + 1)), so iz = 0 and, for even nz, the
         // Nyquist iz = nz/2 are self-conjugate and count once; all other iz count twice.
-        let nyq = grid.nz / 2;
-        let even_nz = grid.nz.is_multiple_of(2);
         let mut num = 0.0;
         let mut den = 0.0;
         for ix in 0..snx {
             for iy in 0..sny {
                 for iz in 0..snz {
-                    let weight = if iz == 0 || (even_nz && iz == nyq) {
-                        1.0
-                    } else {
-                        2.0
-                    };
+                    let weight = vonkarman_core::spectral_ops::r2c_weight(iz, grid.nz);
                     let k2 = ops.k_mag_sq[[ix, iy, iz]];
                     for c in 0..3 {
                         let w = omega_hat[c][[ix, iy, iz]];

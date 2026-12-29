@@ -3,13 +3,25 @@ use crate::float::Float;
 use ndarray::{Array1, Array3};
 use num_complex::Complex;
 
+/// Multiplicity of a retained frequency in a real-to-complex transform.
+///
+/// Only DC and the Nyquist plane of an even-sized axis are self-conjugate.
+#[inline]
+pub fn r2c_weight(index: usize, extent: usize) -> f64 {
+    if index == 0 || (extent % 2 == 0 && index == extent / 2) {
+        1.0
+    } else {
+        2.0
+    }
+}
+
 /// Spectral derivative operations in Fourier space.
 ///
 /// All derivatives are wavenumber multiplications: d/dx -> i*kx, etc.
 /// Operates on R2C spectral arrays of shape (nx, ny, nz/2+1).
 pub struct SpectralOps<F: Float> {
     /// Wavenumbers in x-direction, length nx.
-    /// Layout: [0, 1, ..., nx/2, -(nx/2-1), ..., -1] scaled by 2*pi/lx.
+    /// DFT signed frequencies, with the even Nyquist mode negative.
     pub kx: Array1<F>,
     /// Wavenumbers in y-direction, length ny.
     pub ky: Array1<F>,
@@ -47,16 +59,16 @@ impl<F: Float> SpectralOps<F> {
         }
     }
 
-    /// Wavenumbers for a full (non-R2C) dimension: [0, 1, ..., n/2, -(n/2-1), ..., -1].
+    /// Signed DFT frequencies. The odd highest positive mode is retained.
     fn rfftfreq_full(n: usize, l: f64) -> Array1<F> {
         let scale = F::TWO * F::PI / F::from_f64(l);
         let mut k = Array1::from_elem(n, F::ZERO);
-        // Positive wavenumbers: 0, 1, ..., n/2-1
-        for i in 0..n / 2 {
+        // Odd axes have one more nonnegative frequency than floor(n/2).
+        let nonnegative = n.div_ceil(2);
+        for i in 0..nonnegative {
             k[i] = F::from_f64(i as f64) * scale;
         }
-        // Negative wavenumbers: -n/2, -(n/2-1), ..., -1
-        for i in (n / 2)..n {
+        for i in nonnegative..n {
             k[i] = F::from_f64(i as f64 - n as f64) * scale;
         }
         k

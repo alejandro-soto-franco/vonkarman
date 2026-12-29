@@ -133,7 +133,7 @@ mod tests {
                 for iz in 0..(n / 2 + 1) {
                     let mag2 =
                         spectral[[ix, iy, iz]].re.powi(2) + spectral[[ix, iy, iz]].im.powi(2);
-                    let weight = if iz == 0 || iz == n / 2 { 1.0 } else { 2.0 };
+                    let weight = vonkarman_core::spectral_ops::r2c_weight(iz, n);
                     spec_energy += weight * mag2;
                 }
             }

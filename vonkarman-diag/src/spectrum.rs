@@ -1,7 +1,7 @@
 use ndarray::Array3;
 use num_complex::Complex;
 use vonkarman_core::field::GridSpec;
-use vonkarman_core::spectral_ops::SpectralOps;
+use vonkarman_core::spectral_ops::{SpectralOps, r2c_weight};
 
 /// Shell-averaged energy spectrum E(k).
 ///
@@ -15,14 +15,34 @@ pub fn energy_spectrum(
     ops: &SpectralOps<f64>,
     grid: &GridSpec,
 ) -> (Vec<f64>, Vec<f64>) {
+    weighted_shell_spectrum(u_hat, ops, grid, |_| 0.5)
+}
+
+/// Exact modal viscous dissipation grouped into integer physical wavenumber shells.
+///
+/// Each retained mode contributes `nu * |k|² * |u_hat|² / N²` with its R2C
+/// multiplicity, rather than replacing |k| with the shell center.
+pub fn modal_dissipation_spectrum(
+    u_hat: &[Array3<Complex<f64>>; 3],
+    ops: &SpectralOps<f64>,
+    grid: &GridSpec,
+    nu: f64,
+) -> (Vec<f64>, Vec<f64>) {
+    weighted_shell_spectrum(u_hat, ops, grid, |k2| nu * k2)
+}
+
+fn weighted_shell_spectrum(
+    u_hat: &[Array3<Complex<f64>>; 3],
+    ops: &SpectralOps<f64>,
+    grid: &GridSpec,
+    factor: impl Fn(f64) -> f64,
+) -> (Vec<f64>, Vec<f64>) {
     let (snx, sny, snz) = grid.spectral_shape();
     let ntot = (grid.nx * grid.ny * grid.nz) as f64;
 
-    // Maximum wavenumber magnitude
-    let k_max_x = (grid.nx / 2) as f64;
-    let k_max_y = (grid.ny / 2) as f64;
-    let k_max_z = (grid.nz / 2) as f64;
-    let k_max = (k_max_x * k_max_x + k_max_y * k_max_y + k_max_z * k_max_z).sqrt();
+    // Shell indices refer to physical wavenumber magnitudes, not DFT
+    // integer indices. In a non-2π box the previous bound lost energy.
+    let k_max = ops.k_mag_sq.iter().copied().fold(0.0, f64::max).sqrt();
     let n_shells = k_max.ceil() as usize + 1;
 
     let mut spectrum = vec![0.0_f64; n_shells];
@@ -33,7 +53,8 @@ pub fn energy_spectrum(
             let ky = ops.ky[iy];
             for iz in 0..snz {
                 let kz = ops.kz[iz];
-                let k_mag = (kx * kx + ky * ky + kz * kz).sqrt();
+                let k2 = kx * kx + ky * ky + kz * kz;
+                let k_mag = k2.sqrt();
                 let shell = k_mag.round() as usize;
                 if shell >= n_shells {
                     continue;
@@ -45,12 +66,8 @@ pub fn energy_spectrum(
                 }
 
                 // R2C weighting: interior z-modes counted twice
-                let weight = if iz == 0 || iz == grid.nz / 2 {
-                    1.0
-                } else {
-                    2.0
-                };
-                spectrum[shell] += 0.5 * weight * mag2 / (ntot * ntot);
+                let weight = r2c_weight(iz, grid.nz);
+                spectrum[shell] += factor(k2) * weight * mag2 / (ntot * ntot);
             }
         }
     }
@@ -184,7 +201,7 @@ mod tests {
                     for iz in 0..snz {
                         let mag2 =
                             u_hat[c][[ix, iy, iz]].re.powi(2) + u_hat[c][[ix, iy, iz]].im.powi(2);
-                        let weight = if iz == 0 || iz == n / 2 { 1.0 } else { 2.0 };
+                        let weight = r2c_weight(iz, n);
                         direct += weight * mag2;
                     }
                 }

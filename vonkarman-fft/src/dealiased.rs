@@ -131,9 +131,17 @@ fn zero_pad_spectral(
 
     // Copy wavenumbers, mapping negative frequencies to the end of the padded array
     for ix in 0..snx {
-        let dix = if ix < nx / 2 { ix } else { dnx - (snx - ix) };
+        let dix = if ix < nx.div_ceil(2) {
+            ix
+        } else {
+            dnx - (snx - ix)
+        };
         for iy in 0..sny {
-            let diy = if iy < ny / 2 { iy } else { dny - (sny - iy) };
+            let diy = if iy < ny.div_ceil(2) {
+                iy
+            } else {
+                dny - (sny - iy)
+            };
             for iz in 0..snz {
                 // z-direction is R2C (only positive freqs), copy directly
                 dst[[dix, diy, iz]] = src[[ix, iy, iz]];
@@ -153,9 +161,13 @@ fn truncate_spectral(
     let (dnx, dny, dnz) = (dst.shape()[0], dst.shape()[1], dst.shape()[2]);
 
     for ix in 0..dnx {
-        let six = if ix < nx / 2 { ix } else { snx - (dnx - ix) };
+        let six = if ix < nx.div_ceil(2) {
+            ix
+        } else {
+            snx - (dnx - ix)
+        };
         for iy in 0..dny {
-            let siy = if iy < ny / 2 {
+            let siy = if iy < ny.div_ceil(2) {
                 iy
             } else {
                 src.shape()[1] - (dny - iy)
