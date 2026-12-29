@@ -26,8 +26,8 @@ fn random_real_field_preserves_energy_and_divergence() {
             );
             let mut u: [Array3<Complex<f64>>; 3] =
                 std::array::from_fn(|_| Array3::zeros(g.spectral_shape()));
-            for c in 0..3 {
-                backend.r2c_3d(&data.data[c], &mut u[c]);
+            for (physical, spectral) in data.data.iter().zip(u.iter_mut()) {
+                backend.r2c_3d(physical, spectral);
             }
             let mut residual: f64 = 0.;
             let (nx, ny, nz) = g.spectral_shape();
