@@ -4,6 +4,7 @@ members = [
     "vonkarman-2d",
     "vonkarman-compute",
     "vonkarman-fft",
+    "vonkarman-hermite",
     "vonkarman-periodic",
     "vonkarman-diag",
     "vonkarman-io",
@@ -21,6 +22,7 @@ repository = "https://github.com/alejandro-soto-franco/vonkarman"
 vonkarman-core = { path = "vonkarman-core", version = "=0.3.1" }
 vonkarman-compute = { path = "vonkarman-compute", version = "0.3.0" }
 vonkarman-fft = { path = "vonkarman-fft", version = "=0.3.1" }
+vonkarman-hermite = { path = "vonkarman-hermite", version = "0.3.0" }
 vonkarman-periodic = { path = "vonkarman-periodic", version = "=0.3.1" }
 vonkarman-diag = { path = "vonkarman-diag", version = "=0.3.1" }
 vonkarman-io = { path = "vonkarman-io", version = "0.3.0" }
