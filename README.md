@@ -21,6 +21,7 @@ The 0.3.1 spectral correction fixes odd-grid frequency indexing, real-transform 
 vonkarman/
   vonkarman-core/       Float trait, field types, SpectralOps, Domain trait
   vonkarman-fft/        FFT backends (ndrustfft CPU; cuFFT/VkFFT/FFTW planned)
+  vonkarman-hermite/    Hermite basis + Gauss-Hermite quadrature + Ornstein-Uhlenbeck diagonal (similarity variables)
   vonkarman-periodic/   Periodic 3D pseudospectral solver (ETD-RK4 + RK4)
   vonkarman-diag/       Scalar diagnostics, energy spectrum, conservation audit
   vonkarman-io/         HDF5 snapshots
