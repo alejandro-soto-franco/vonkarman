@@ -43,6 +43,17 @@ jobs:
       - name: Integration tests
         run: cargo test --test cli_run -p vonkarman-bin
 
+      # Validation of the vortex-line curvature diagnostics against fields with
+      # known answers. Every assertion here is paired with a counter-test, so a
+      # silent regression in the jet, the flux measure or the affine split shows up
+      # as a failure rather than as a plausible number. About 12 s and 3 min in
+      # debug respectively.
+      - name: Curvature validation
+        run: cargo test --test curvature_validation -p vonkarman-diag
+
+      - name: Curvature rate split
+        run: cargo test --test curvature_rates -p vonkarman-periodic
+
       - name: vonkarman-2d tests
         run: cargo test -p vonkarman-2d
 

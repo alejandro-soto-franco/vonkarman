@@ -625,6 +625,27 @@ impl Domain<f64> for Periodic3D {
     }
 }
 
+/// Result of [`Periodic3D::curvature_viscous_rate`].
+#[derive(Debug, Clone, Copy)]
+pub struct ViscousProbe {
+    /// `V[G]` for every tracked functional, the coefficient of `nu` in
+    /// `d/dt G = E[G] + nu V[G]`.
+    pub viscous: vonkarman_diag::Functionals,
+    /// Time span of each probe integration. The estimator's truncation is
+    /// `O(span)`, so this is the stated error scale.
+    pub span: f64,
+    /// Worst relative disagreement, over the eleven functionals, between `V`
+    /// read from the lower pair of viscosities and from the upper pair. A
+    /// nonzero value is a departure from affineness in `nu`, which nothing in
+    /// the equation permits, so it measures the probe's truncation rather than
+    /// the physics. Judged on `K`, `L32` and `R`.
+    pub linearity_residual: f64,
+    /// Relative gap between the estimate at one span and at two, over `K`, `L32`
+    /// and `R`. The Richardson extrapolation removes the leading `O(span)` term,
+    /// so this is what the residual `O(span^2)` is measured against.
+    pub span_residual: f64,
+}
+
 impl Periodic3D {
     /// Frame / coherence / pressure diagnostics (see `frame_diagnostics_uhat`).
     pub fn frame_diagnostics(&self) -> FrameDiagnostics {
@@ -635,6 +656,170 @@ impl Periodic3D {
             self.params.nu,
             self.time,
             self.step_count,
+        )
+    }
+
+    /// Vortex-line curvature diagnostics: the eleven integral functionals, the
+    /// near-null and near-inflection volume fractions, the `div om = 0` residual
+    /// and the spectral tail fractions of the first and third derivatives. Costs
+    /// 42 inverse transforms; run at the diagnostics cadence, not every step.
+    pub fn curvature_diagnostics(&self) -> vonkarman_diag::CurvatureDiagnostics {
+        vonkarman_diag::curvature::curvature_diagnostics(
+            &self.u_hat,
+            &self.ops,
+            &self.grid,
+            self.params.nu,
+            self.time,
+            self.step_count,
+        )
+    }
+
+    /// Viscous rate `V[G]` at the CURRENT state, by a paired short integration at
+    /// three viscosities.
+    ///
+    /// The state-space form in [`Periodic3D::curvature_rates`] is exact for a
+    /// functional whose variational density is absolutely integrable, and `L32` is
+    /// one. `K = Int rho kappa dx` is NOT: its density is bounded, so `K` itself
+    /// converges, while the density of its VARIATION grows like `1/rho` at a
+    /// vorticity null, where the angular cancellation that makes the continuum
+    /// integral finite is invisible to a grid sum. Measured at `n = 32, 64, 128` on
+    /// Taylor-Green, the state-space `E[K]` came out `+106`, `-156` and `+0.05`
+    /// against a time-differenced `dK/dt` of `+11.2`, `+4.2` and `+1.5`, while
+    /// `L32` agreed to `1e-4` at every resolution.
+    ///
+    /// The route that survives that is the affine structure itself. `d/dt G` is
+    /// affine in `nu` at a fixed state, so integrating the SAME state forward over
+    /// the same span with two viscosities cancels the Euler part exactly:
+    ///
+    /// ```text
+    /// G_a(span) - G_b(span) = (nu_a - nu_b) V[G] span + O(span^2),
+    /// ```
+    ///
+    /// and every quantity in it is a value of `G`, never a variation of one. A
+    /// third viscosity in between gives the linearity residual at no extra
+    /// modelling assumption, which is the counter-test: a nonlinear dependence on
+    /// `nu` would show up there and nowhere else.
+    ///
+    /// The probes run at a FIXED `dt`, taken from the current adaptive step, so the
+    /// two trajectories are compared over an identical span. Viscosities are
+    /// `2 nu`, `nu` and `nu/2`; none of them is zero. State, time, step counter,
+    /// viscosity and ETD coefficients are all restored on return.
+    ///
+    /// Costs `6 * steps` solver steps plus six evaluations of the functionals, so it
+    /// is the most expensive diagnostic in the file and belongs at a coarse cadence.
+    pub fn curvature_viscous_rate(&mut self, steps: usize) -> ViscousProbe {
+        use vonkarman_diag::curvature::functionals;
+        let steps = steps.max(1);
+        let u0 = self.u_hat.clone();
+        let nu0 = self.params.nu;
+        let dt0 = self.dt;
+        let t0 = self.time;
+        let sc0 = self.step_count;
+        let dt = self.dt;
+        let (snx, sny, snz) = self.grid.spectral_shape();
+        let zero = Complex { re: 0.0, im: 0.0 };
+
+        // One probe: integrate the saved state at viscosity `nu` over `2 steps` at a
+        // FIXED dt, returning the functionals at `steps` and at `2 steps` so the
+        // O(span) truncation can be extrapolated away.
+        let run = |slf: &mut Self,
+                   nu: f64|
+         -> (vonkarman_diag::Functionals, vonkarman_diag::Functionals) {
+            slf.u_hat = u0.clone();
+            slf.params.nu = nu;
+            slf.dt = dt;
+            slf.recompute_etd();
+            let eval = |slf: &Self| {
+                let mut om: [Array3<Complex<f64>>; 3] =
+                    std::array::from_fn(|_| Array3::from_elem((snx, sny, snz), zero));
+                slf.ops.curl(&slf.u_hat, &mut om);
+                functionals(&om, &slf.ops, &slf.grid)
+            };
+            for _ in 0..steps {
+                slf.etd_rk4_step();
+            }
+            let half = eval(slf);
+            for _ in 0..steps {
+                slf.etd_rk4_step();
+            }
+            let full = eval(slf);
+            (half, full)
+        };
+
+        let (nu_a, nu_m, nu_b) = (2.0 * nu0, nu0, 0.5 * nu0);
+        let (a1, a2) = run(self, nu_a);
+        let (m1, _m2) = run(self, nu_m);
+        let (b1, b2) = run(self, nu_b);
+
+        self.u_hat = u0;
+        self.params.nu = nu0;
+        self.dt = dt0;
+        self.time = t0;
+        self.step_count = sc0;
+        self.recompute_etd();
+
+        let span = steps as f64 * dt;
+        let slope = |x: &vonkarman_diag::Functionals,
+                     y: &vonkarman_diag::Functionals,
+                     dnu: f64,
+                     h: f64|
+         -> [f64; 11] {
+            let xa = x.as_array();
+            let ya = y.as_array();
+            std::array::from_fn(|q| (xa[q] - ya[q]) / (dnu * h))
+        };
+        // V at span and at 2 span, then Richardson: the estimator's error is O(h),
+        // so 2 V(h) - V(2h) removes the leading term and leaves O(h^2).
+        let v_h = slope(&a1, &b1, nu_a - nu_b, span);
+        let v_2h = slope(&a2, &b2, nu_a - nu_b, 2.0 * span);
+        let v: [f64; 11] = std::array::from_fn(|q| 2.0 * v_h[q] - v_2h[q]);
+        let lo = slope(&m1, &b1, nu_m - nu_b, span);
+        let hi = slope(&a1, &m1, nu_a - nu_m, span);
+        // Affineness in nu, judged on the three functionals the programme turns on.
+        // Th and Tw vanish identically on a symmetric flow, so a relative comparison
+        // there divides one round-off by another and says nothing.
+        let mut lin = 0.0f64;
+        for q in [0usize, 9, 10] {
+            let scale = hi[q].abs().max(lo[q].abs()).max(1e-300);
+            lin = lin.max((hi[q] - lo[q]).abs() / scale);
+        }
+        let mut trunc = 0.0f64;
+        for q in [0usize, 9, 10] {
+            let scale = v[q].abs().max(1e-300);
+            trunc = trunc.max((v_h[q] - v_2h[q]).abs() / scale);
+        }
+        ViscousProbe {
+            viscous: vonkarman_diag::Functionals {
+                k: v[0],
+                a: v[1],
+                bf: v[2],
+                th: v[3],
+                tw: v[4],
+                mu1: v[5],
+                mu2: v[6],
+                ta: v[7],
+                ch: v[8],
+                l32: v[9],
+                r: v[10],
+            },
+            span,
+            linearity_residual: lin,
+            span_residual: trunc,
+        }
+    }
+
+    /// Euler and viscous parts of `d/dt G` for every tracked functional, read off
+    /// the CURRENT state by state-space central differences. `eps` is the relative
+    /// perturbation amplitude; `1e-5` balances truncation against round-off.
+    /// Costs four evaluations of the functionals plus a dealiased nonlinear term.
+    pub fn curvature_rates(&self, eps: f64) -> crate::curvature_rate::CurvatureRates {
+        crate::curvature_rate::curvature_rates(
+            &self.u_hat,
+            &self.ops,
+            self.fft.as_ref(),
+            self.fft_padded.as_ref(),
+            &self.grid,
+            eps,
         )
     }
 }
