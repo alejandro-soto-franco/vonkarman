@@ -111,6 +111,53 @@ pub struct DiagnosticsConfig {
     /// Emit the frame / coherence / pressure diagnostics CSV (Clifford-NS programme).
     #[serde(default)]
     pub frame_diagnostics: bool,
+    /// Emit the vortex-line curvature diagnostics CSV: the eleven integral
+    /// functionals, the near-null accounting and the affine rate split.
+    #[serde(default)]
+    pub curvature_diagnostics: bool,
+    /// Steps between curvature diagnostics rows. Each row costs 45 inverse
+    /// transforms, so it belongs at a coarser cadence than the scalar path, and
+    /// fine enough that `d/dt` of every functional can be formed by differencing
+    /// in time.
+    #[serde(default = "default_curvature_interval")]
+    pub curvature_interval: u64,
+    /// Steps between evaluations of the affine split `d/dt G = E[G] + nu V[G]`.
+    /// Four further evaluations of the functionals plus one dealiased nonlinear
+    /// term, so several times the cost of a diagnostics row. Must be a multiple of
+    /// `curvature_interval`, or the split lands on rows that are never written.
+    #[serde(default = "default_curvature_rate_interval")]
+    pub curvature_rate_interval: u64,
+    /// Relative perturbation amplitude of the state-space central difference used
+    /// for the split. `1e-5` balances `O(eps^2)` truncation against
+    /// `O(1e-16/eps)` round-off.
+    #[serde(default = "default_curvature_eps")]
+    pub curvature_eps: f64,
+    /// Steps between probe-integration evaluations of the viscous rate `V[G]`.
+    /// Each costs `6 * curvature_probe_steps` solver steps, so this is the most
+    /// expensive column in the file.
+    #[serde(default = "default_curvature_probe_interval")]
+    pub curvature_probe_interval: u64,
+    /// Base span of each probe, in solver steps. The probe integrates twice that
+    /// and Richardson-extrapolates, so the truncation is `O(span^2)`.
+    #[serde(default = "default_curvature_probe_steps")]
+    pub curvature_probe_steps: usize,
+}
+
+fn default_curvature_probe_interval() -> u64 {
+    25
+}
+fn default_curvature_probe_steps() -> usize {
+    1
+}
+
+fn default_curvature_interval() -> u64 {
+    5
+}
+fn default_curvature_rate_interval() -> u64 {
+    25
+}
+fn default_curvature_eps() -> f64 {
+    1e-5
 }
 
 #[derive(Debug, Deserialize)]

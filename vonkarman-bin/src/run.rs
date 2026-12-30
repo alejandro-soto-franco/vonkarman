@@ -1,4 +1,5 @@
 use crate::config::ExperimentConfig;
+use crate::curvature_writer::CurvatureWriter;
 use crate::diagnostics_writer::DiagnosticsWriter;
 use crate::frame_writer::FrameWriter;
 use std::path::Path;
@@ -65,6 +66,17 @@ pub fn run(
                 separation: 1.0,
                 perturbation: 0.1,
             },
+            "abc" | "beltrami" => IcType::Abc {
+                a: 1.0,
+                b: 1.0,
+                c: 1.0,
+            },
+            "kida-pelz" => IcType::KidaPelz,
+            "random-isotropic" | "random" => IcType::RandomIsotropic {
+                k_peak: 4.0,
+                energy: 0.5,
+                seed: 42,
+            },
             "colliding-vortex-rings" | "colliding-rings" => IcType::CollidingVortexRings {
                 // Defaults mirror ic/mod.rs: default_ring_radius=1.0, default_ring_core_radius=0.35,
                 // default_one=1.0 (circulation), default_ring_separation=2.0, default_ring_axis=2.
@@ -112,6 +124,56 @@ pub fn run(
         None
     };
 
+    let curv_enabled = config
+        .diagnostics
+        .as_ref()
+        .map(|d| d.curvature_diagnostics)
+        .unwrap_or(false);
+    let curv_interval = config
+        .diagnostics
+        .as_ref()
+        .map(|d| d.curvature_interval)
+        .unwrap_or(5)
+        .max(1);
+    let curv_rate_interval = config
+        .diagnostics
+        .as_ref()
+        .map(|d| d.curvature_rate_interval)
+        .unwrap_or(25)
+        .max(1);
+    let curv_eps = config
+        .diagnostics
+        .as_ref()
+        .map(|d| d.curvature_eps)
+        .unwrap_or(1e-5);
+    let curv_probe_interval = config
+        .diagnostics
+        .as_ref()
+        .map(|d| d.curvature_probe_interval)
+        .unwrap_or(25)
+        .max(1);
+    let curv_probe_steps = config
+        .diagnostics
+        .as_ref()
+        .map(|d| d.curvature_probe_steps)
+        .unwrap_or(1)
+        .max(1);
+    let mut curv_writer = if curv_enabled {
+        let p = output_dir.join("curvature_diagnostics.csv");
+        info!(
+            path = %p.display(),
+            interval = curv_interval,
+            rate_interval = curv_rate_interval,
+            probe_interval = curv_probe_interval,
+            probe_steps = curv_probe_steps,
+            eps = curv_eps,
+            "curvature diagnostics enabled"
+        );
+        Some(CurvatureWriter::new(&p)?)
+    } else {
+        None
+    };
+
     let max_steps = config.termination.max_steps.unwrap_or(u64::MAX);
     let max_time = config.termination.max_time.unwrap_or(f64::INFINITY);
     let max_wall_hours = config.termination.max_wall_hours.unwrap_or(f64::INFINITY);
@@ -141,6 +203,24 @@ pub fn run(
     writer.write_row(&diag)?;
     if let Some(fw) = frame_writer.as_mut() {
         fw.write_row(&solver.frame_diagnostics())?;
+    }
+    if curv_writer.is_some() {
+        let cd = solver.curvature_diagnostics();
+        let cr = solver.curvature_rates(curv_eps);
+        let cp = solver.curvature_viscous_rate(curv_probe_steps);
+        info!(
+            k = cd.f.k,
+            r = cd.f.r,
+            v_k_probe = cp.viscous.k,
+            v_k_state = cr.viscous.k,
+            probe_linearity = cp.linearity_residual,
+            div_residual = cd.div_residual,
+            tail_frac_d3 = cd.tail_frac_d3,
+            "initial curvature diagnostics"
+        );
+        if let Some(cw) = curv_writer.as_mut() {
+            cw.write_row(&cd, Some(&cr), Some(&cp))?;
+        }
     }
     info!(
         step = 0,
@@ -185,6 +265,25 @@ pub fn run(
                     max_vorticity = diag.max_vorticity,
                     "progress"
                 );
+            }
+        }
+
+        // Curvature diagnostics, on their own cadence: 45 inverse transforms a row,
+        // and several times that on the steps where the affine split is evaluated.
+        if curv_writer.is_some() && step.is_multiple_of(curv_interval) {
+            let cd = solver.curvature_diagnostics();
+            let cr = if step.is_multiple_of(curv_rate_interval) {
+                Some(solver.curvature_rates(curv_eps))
+            } else {
+                None
+            };
+            let cp = if step.is_multiple_of(curv_probe_interval) {
+                Some(solver.curvature_viscous_rate(curv_probe_steps))
+            } else {
+                None
+            };
+            if let Some(cw) = curv_writer.as_mut() {
+                cw.write_row(&cd, cr.as_ref(), cp.as_ref())?;
             }
         }
 
@@ -242,6 +341,9 @@ pub fn run(
     writer.finish()?;
     if let Some(fw) = frame_writer {
         fw.finish()?;
+    }
+    if let Some(cw) = curv_writer {
+        cw.finish()?;
     }
 
     if audit.has_violations() {
