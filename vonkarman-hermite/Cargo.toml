@@ -1,0 +1,9 @@
+[package]
+name = "vonkarman-hermite"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hermite spectral basis and Ornstein-Uhlenbeck diagonal for Navier-Stokes in similarity variables"
+
+[dependencies]
+vonkarman-core = { workspace = true }
