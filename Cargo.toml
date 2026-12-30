@@ -4,6 +4,7 @@ members = [
     "vonkarman-2d",
     "vonkarman-compute",
     "vonkarman-fft",
+    "vonkarman-hermite",
     "vonkarman-periodic",
     "vonkarman-diag",
     "vonkarman-io",
