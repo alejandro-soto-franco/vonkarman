@@ -52,8 +52,8 @@ impl<F: Float> HermiteBasis<F> {
         let quad = GaussHermite::<F>::new(points);
         let mut values = Vec::with_capacity(points);
         let mut derivs = Vec::with_capacity(points);
-        for i in 0..points {
-            let phi = orthonormal_values::<F>(quad.nodes[i], modes.saturating_sub(1));
+        for &node in &quad.nodes {
+            let phi = orthonormal_values::<F>(node, modes.saturating_sub(1));
             let mut d = Vec::with_capacity(modes);
             for n in 0..modes {
                 d.push(orthonormal_derivative::<F>(&phi, n));
