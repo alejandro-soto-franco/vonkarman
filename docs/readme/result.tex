@@ -1,0 +1,40 @@
+% Source: https://github.com/alejandro-soto-franco/vonkarman/blob/d38e8bcae7b74b254097504360e6953fe18604ea/benchmarks/RESULTS.md#dissipation-peak
+% From this folder, run:
+% pdflatex -halt-on-error result.tex
+% pdftocairo -png -singlefile -r 300 result.pdf result
+\documentclass[12pt,tikz,border=0pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ResearchBlue}{HTML}{2F5D9E}
+\definecolor{ResearchOrange}{HTML}{C0662B}
+\definecolor{ResearchGreen}{HTML}{3C8D5A}
+\definecolor{ResearchRed}{HTML}{A8322D}
+\definecolor{ResearchGrid}{HTML}{E5E7EA}
+\newcommand{\ResearchFigureFont}{\fontencoding{OT1}\fontfamily{cmr}\selectfont}
+
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={font=\ResearchFigureFont\normalsize,text=black,inner sep=0pt},
+  bluecurve/.style={draw=ResearchBlue,line width=1.45pt},
+  redcurve/.style={draw=ResearchOrange,line width=1.45pt,dash pattern=on 5pt off 3pt},
+  mesh/.style={draw=ResearchGrid,line width=.6pt},axisline/.style={draw=black,line width=.65pt}]
+\fill[white] (0,0) rectangle (320,236);
+\node[font=\ResearchFigureFont\large\bfseries] at (160,219) {Dissipation peaks later on the finer grid};
+\node at (160,200) {Taylor--Green vortex $\cdot$ $\mathrm{Re}=1{,}600$};
+
+\begin{axis}[at={(64pt,45pt)},anchor=south west,width=237pt,height=128pt,scale only axis,
+axis lines*=left,xmin=8.6,xmax=9.05,xtick={8.6,8.7,8.8,8.9,9},xlabel={Peak time $t$},
+ymin=9.75,ymax=13,ytick={10,11,12,13},ylabel={Peak $10^3\varepsilon$},
+tick align=outside,axis line style={black},tick style={black},
+ymajorgrids,xmajorgrids,grid style={ResearchGrid},tick label style={inner sep=3pt},
+label style={inner sep=3pt}]
+\addplot[only marks,ResearchBlue,mark=*,mark size=3.5pt] coordinates {(8.68,10.3)(8.81,11.3)};
+\node[anchor=west] at (axis cs:8.70,10.3) {$128^3$};
+\node[anchor=west] at (axis cs:8.83,11.3) {$256^3$};
+\addplot[only marks,ResearchOrange,mark=diamond*,mark size=5pt] coordinates {(9,12.6)};
+\node[anchor=east] at (axis cs:8.975,12.6) {Reference (approx.)};
+\end{axis}
+
+\end{tikzpicture}
+\end{document}

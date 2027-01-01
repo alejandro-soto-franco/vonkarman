@@ -1,17 +1,26 @@
 # vonkarman
 
+![Rust · Fluid mechanics](https://img.shields.io/badge/Rust-Fluid%20mechanics-26675f?style=flat-square)
+
+Evolve an incompressible velocity field on the periodic three-torus and inspect its energy spectrum. The solver uses Fourier modes, $3/2$ zero padding for dealiasing and an ETD-RK4 time step. The tests compare the spectral operators with analytical modes.
+
+[Quick start](#quick-start) · [Architecture](#architecture)
+
+<img src="docs/readme/result.png" width="610" alt="Peak dissipation rises from 0.0103 at time 8.68 to 0.0113 at 8.81 as the grid doubles. The reference peak is about 0.0126 near time 9.">
+
+The two simulations approach the [Brachet and van Rees reference peak](benchmarks/RESULTS.md#dissipation-peak) from below. Both axes use dimensionless quantities. [Figure source](docs/readme/result.tex)
+
+<details>
+<summary>Packages, documentation and build status</summary>
+
 [![CI](https://github.com/alejandro-soto-franco/vonkarman/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/vonkarman/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Rust](https://img.shields.io/badge/Rust-2024_edition-orange.svg)](https://www.rust-lang.org/)
 ![Crates](https://img.shields.io/badge/crates-6-blue)
 
-Rust pseudospectral Navier–Stokes solver with topological diagnostics.
+</details>
 
 ## Overview
-
-vonkarman is a direct numerical simulation (DNS) solver for the incompressible 3D Navier–Stokes equations on the periodic torus. It computes energy spectra, conservation laws and the diagnostics of a 3D Navier–Stokes regularity project. Vortex line topology and reconnection dominance ratios are planned.
-
-The solver is pseudospectral with ETD-RK4 time integration. It dealiases by $3/2$ zero-padding and chooses the timestep from the CFL number.
 
 The 0.3.1 spectral correction fixes odd-grid frequency indexing, real-transform weighting, physical shell bounds and the conjugate symmetry of random initial fields. The corrected CPU contracts are tested against analytic Fourier modes; the optional [Tarskian](https://github.com/alejandro-soto-franco/tarskian) arithmetic receipt is in [verify/spectral_contract](verify/spectral_contract). These tests do not establish general Navier–Stokes regularity.
 
@@ -93,7 +102,7 @@ shift = 0.125
 
 `shift` defaults to `0` and reproduces the canonical benchmark with its
 nulls. The half-cell shift used in the 32³ example above is not universal:
-odd N and N=2 mod 4 can still sample genuine initial nulls. No fixed shift
+odd N and N=2 mod 4 can still sample initial zeros. No fixed shift
 guarantees finite numerical clearance at every resolution or at later times.
 Every frame reports `min_vorticity`, `null_cell_margin` and
 `null_fraction`. A run whose margin falls below `1e-3` cells logs one
